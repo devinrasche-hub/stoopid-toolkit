@@ -64,7 +64,7 @@ jobs:
         run: |
           mkdir stage
           # yesterday/entries is the source for the billboard. Drafts and vetoes stay in
-          # the repo for the noon job; they are not files on the built site.
+          # the repo for the 9:00 AM job; they are not files on the built site.
           rsync -a --exclude _build --exclude _cloudflare --exclude README.md --exclude '/yesterday/entries' site/ stage/dist/
           cp -r site/_cloudflare/. stage/
 

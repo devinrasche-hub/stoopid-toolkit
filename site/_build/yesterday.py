@@ -9,9 +9,9 @@ A file is on the built site when:
   status: draft                   (once publish_at has passed)
 and never when status is vetoed, the file is missing, or the status is
 anything else. publish_at with no timezone is America/Chicago local time,
-so noon is T12:00:00 in both CST and CDT.
+so 9:00 AM is T09:00:00 in both CST and CDT.
 
-Nothing here writes entries. The noon workflow rebuilds the site; it does
+Nothing here writes entries. The 9:00 AM workflow rebuilds the site; it does
 not edit these files.
 
 A [DEV: ...] fill-in stays in the Markdown. public_text() drops any sentence
@@ -134,7 +134,7 @@ def load_entry(path: pathlib.Path) -> Entry:
         )
     publish_at = parse_when(data["publish_at"], f"{path.name}: publish_at") if data.get("publish_at") else None
     if status == "draft" and publish_at is None:
-        raise EntryError(f"{path.name}: a draft needs publish_at, noon Central the next day")
+        raise EntryError(f"{path.name}: a draft needs publish_at, 9:00 AM Central the next day")
     headline = data["headline"].strip()
     if not headline:
         raise EntryError(f"{path.name}: headline is empty")
@@ -187,24 +187,24 @@ def clock() -> dt.datetime:
     return dt.datetime.now(CHICAGO)
 
 
-def in_noon_hour(now_utc: dt.datetime) -> bool:
-    """True from 12:00 through 12:59 America/Chicago (17:00 UTC in CDT, 18:00 UTC in CST)."""
-    return now_utc.astimezone(CHICAGO).hour == 12
+def in_publish_hour(now_utc: dt.datetime) -> bool:
+    """True from 09:00 through 09:59 America/Chicago (14:00 UTC in CDT, 15:00 UTC in CST)."""
+    return now_utc.astimezone(CHICAGO).hour == 9
 
 
 def should_run(now_utc: dt.datetime, event: str, schedule: str = "") -> bool:
     """Whether the scheduled job should rebuild.
 
-    Noon Central is the publish hour. The 19:00 UTC cron is a catch-up for a
-    noon run that started late. A hand run (workflow_dispatch) always rebuilds;
+    9:00 AM Central is the publish hour. The 16:00 UTC cron is a catch-up for a
+    9:00 AM run that started late. A hand run (workflow_dispatch) always rebuilds;
     drafts whose publish_at is still in the future stay off the site either way.
     """
     if event == "workflow_dispatch":
         return True
-    if in_noon_hour(now_utc):
+    if in_publish_hour(now_utc):
         return True
-    if schedule.strip() == "0 19 * * *":
-        return now_utc.astimezone(CHICAGO).hour >= 12
+    if schedule.strip() == "0 16 * * *":
+        return now_utc.astimezone(CHICAGO).hour >= 9
     return False
 
 
