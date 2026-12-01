@@ -43,10 +43,12 @@ class PublishRules(unittest.TestCase):
         for day in (dt.date(2026, 11, 27), dt.date(2026, 11, 28), dt.date(2026, 11, 29)):
             self.assertEqual(by_date[day].status, "published")
         self.assertEqual(by_date[dt.date(2026, 11, 26)].status, "vetoed")
-        self.assertEqual(by_date[dt.date(2099, 1, 1)].status, "draft")
+        draft = by_date[dt.date(2099, 1, 1)]
+        self.assertEqual(draft.status, "draft")
+        self.assertEqual(draft.publish_at, at("2099-01-02T09:00:00"))
 
-        noon_after = at("2026-12-01T12:00:00")
-        live = yesterday.visible_entries(entries, noon_after)
+        after_nine = at("2026-12-01T09:00:00")
+        live = yesterday.visible_entries(entries, after_nine)
         self.assertEqual(
             [entry.date for entry in live],
             [dt.date(2026, 11, 29), dt.date(2026, 11, 28), dt.date(2026, 11, 27)],
@@ -72,14 +74,14 @@ class PublishRules(unittest.TestCase):
         self.assertIn("[DEV: only if he wants that public]", sun.didnt)
         self.assertIn("Stoo's shirt never changes, only Dov's does.", sun.paragraphs[1])
 
-    def test_draft_waits_for_chicago_noon_including_dst(self):
+    def test_draft_waits_for_chicago_nine_including_dst(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = pathlib.Path(tmp)
             summer = write_entry(folder, "2026-07-14.md", """---
 date: 2026-07-14
 headline: "summer draft"
 status: draft
-publish_at: 2026-07-15T12:00:00
+publish_at: 2026-07-15T09:00:00
 worked: "ok"
 didnt: "ok"
 ---
@@ -90,19 +92,19 @@ Summer body.
 date: 2026-12-01
 headline: "winter draft"
 status: draft
-publish_at: 2026-12-02T12:00:00
+publish_at: 2026-12-02T09:00:00
 worked: "ok"
 didnt: "ok"
 ---
 
 Winter body.
 """)
-            # 17:00 UTC is noon CDT. 16:59 UTC is still 11:59 CDT.
-            self.assertFalse(yesterday.is_visible(summer, at("2026-07-15T16:59:00+00:00")))
-            self.assertTrue(yesterday.is_visible(summer, at("2026-07-15T17:00:00+00:00")))
-            # 18:00 UTC is noon CST. 17:59 UTC is 11:59 CST.
-            self.assertFalse(yesterday.is_visible(winter, at("2026-12-02T17:59:00+00:00")))
-            self.assertTrue(yesterday.is_visible(winter, at("2026-12-02T18:00:00+00:00")))
+            # 14:00 UTC is 9:00 AM CDT. 13:59 UTC is still 8:59 AM CDT.
+            self.assertFalse(yesterday.is_visible(summer, at("2026-07-15T13:59:00+00:00")))
+            self.assertTrue(yesterday.is_visible(summer, at("2026-07-15T14:00:00+00:00")))
+            # 15:00 UTC is 9:00 AM CST. 14:59 UTC is 8:59 AM CST.
+            self.assertFalse(yesterday.is_visible(winter, at("2026-12-02T14:59:00+00:00")))
+            self.assertTrue(yesterday.is_visible(winter, at("2026-12-02T15:00:00+00:00")))
 
     def test_approved_is_immediate_and_vetoed_never_shows(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -111,7 +113,7 @@ Winter body.
 date: 2026-11-20
 headline: "go early"
 status: approved
-publish_at: 2026-11-21T12:00:00
+publish_at: 2026-11-21T09:00:00
 worked: "ok"
 didnt: "ok"
 ---
@@ -122,7 +124,7 @@ Early.
 date: 2026-11-21
 headline: "nope"
 status: vetoed
-publish_at: 2026-11-22T12:00:00
+publish_at: 2026-11-22T09:00:00
 worked: "secret worked"
 didnt: "secret didn't"
 ---
@@ -148,7 +150,7 @@ This must stay off the site.
 date: 2026-11-02
 headline: "wrong day"
 status: draft
-publish_at: 2026-11-02T12:00:00
+publish_at: 2026-11-02T09:00:00
 ---
 
 Nope.
@@ -236,24 +238,24 @@ Nope.
         self.assertNotIn("{root}yesterday/2026-11-30/", page)
         self.assertNotIn("vetoed test day", page)
 
-    def test_noon_window_follows_chicago(self):
-        # Second Sunday in March 2026 is the 8th: noon is CDT, 17:00 UTC.
-        self.assertTrue(yesterday.in_noon_hour(at("2026-03-08T17:00:00+00:00")))
-        self.assertFalse(yesterday.in_noon_hour(at("2026-03-08T18:00:00+00:00")))
-        # First Sunday in November 2026 is the 1st: noon is CST, 18:00 UTC.
-        self.assertFalse(yesterday.in_noon_hour(at("2026-11-01T17:00:00+00:00")))
-        self.assertTrue(yesterday.in_noon_hour(at("2026-11-01T18:00:00+00:00")))
-        self.assertTrue(yesterday.in_noon_hour(at("2026-07-15T17:30:00+00:00")))
-        self.assertTrue(yesterday.in_noon_hour(at("2026-12-15T18:30:00+00:00")))
-        self.assertFalse(yesterday.should_run(at("2026-12-15T17:00:00+00:00"), "schedule", "0 17 * * *"))
-        self.assertTrue(yesterday.should_run(at("2026-12-15T18:05:00+00:00"), "schedule", "0 18 * * *"))
-        self.assertTrue(yesterday.should_run(at("2026-07-15T17:05:00+00:00"), "schedule", "0 17 * * *"))
-        self.assertFalse(yesterday.should_run(at("2026-07-15T18:05:00+00:00"), "schedule", "0 18 * * *"))
-        # 19:00 UTC catch-up is after noon in both CST and CDT.
-        self.assertTrue(yesterday.should_run(at("2026-12-15T19:10:00+00:00"), "schedule", "0 19 * * *"))
-        self.assertTrue(yesterday.should_run(at("2026-07-15T19:10:00+00:00"), "schedule", "0 19 * * *"))
-        self.assertTrue(yesterday.should_run(at("2026-12-15T15:00:00+00:00"), "workflow_dispatch", ""))
-        self.assertFalse(yesterday.should_run(at("2026-12-15T15:00:00+00:00"), "schedule", "0 15 * * *"))
+    def test_publish_window_follows_chicago(self):
+        # Second Sunday in March 2026 is the 8th: 9:00 AM is CDT, 14:00 UTC.
+        self.assertTrue(yesterday.in_publish_hour(at("2026-03-08T14:00:00+00:00")))
+        self.assertFalse(yesterday.in_publish_hour(at("2026-03-08T15:00:00+00:00")))
+        # First Sunday in November 2026 is the 1st: 9:00 AM is CST, 15:00 UTC.
+        self.assertFalse(yesterday.in_publish_hour(at("2026-11-01T14:00:00+00:00")))
+        self.assertTrue(yesterday.in_publish_hour(at("2026-11-01T15:00:00+00:00")))
+        self.assertTrue(yesterday.in_publish_hour(at("2026-07-15T14:30:00+00:00")))
+        self.assertTrue(yesterday.in_publish_hour(at("2026-12-15T15:30:00+00:00")))
+        self.assertFalse(yesterday.should_run(at("2026-12-15T14:00:00+00:00"), "schedule", "0 14 * * *"))
+        self.assertTrue(yesterday.should_run(at("2026-12-15T15:05:00+00:00"), "schedule", "0 15 * * *"))
+        self.assertTrue(yesterday.should_run(at("2026-07-15T14:05:00+00:00"), "schedule", "0 14 * * *"))
+        self.assertFalse(yesterday.should_run(at("2026-07-15T15:05:00+00:00"), "schedule", "0 15 * * *"))
+        # 16:00 UTC catch-up is after 9:00 AM in both CST and CDT.
+        self.assertTrue(yesterday.should_run(at("2026-12-15T16:10:00+00:00"), "schedule", "0 16 * * *"))
+        self.assertTrue(yesterday.should_run(at("2026-07-15T16:10:00+00:00"), "schedule", "0 16 * * *"))
+        self.assertTrue(yesterday.should_run(at("2026-12-15T12:00:00+00:00"), "workflow_dispatch", ""))
+        self.assertFalse(yesterday.should_run(at("2026-12-15T13:00:00+00:00"), "schedule", "0 13 * * *"))
 
     def test_repo_guards(self):
         deploy = (ROOT / ".github" / "workflows" / "deploy-site.yml").read_text(encoding="utf-8")
@@ -267,9 +269,12 @@ Nope.
         self.assertIn("yesterday/entries", deploy)
         self.assertNotIn("cutover=true", publish)
         self.assertIn("cutover=false", publish)
-        self.assertIn("0 17 * * *", publish)
-        self.assertIn("0 18 * * *", publish)
-        self.assertIn("0 19 * * *", publish)
+        self.assertIn("0 14 * * *", publish)
+        self.assertIn("0 15 * * *", publish)
+        self.assertIn("0 16 * * *", publish)
+        self.assertNotIn("0 17 * * *", publish)
+        self.assertNotIn("0 18 * * *", publish)
+        self.assertNotIn("0 19 * * *", publish)
 
 
 class BuiltSite(unittest.TestCase):
@@ -288,7 +293,7 @@ class BuiltSite(unittest.TestCase):
         self.assertNotIn("VETOED FIXTURE", blob)
         self.assertNotIn("this veto must not render", blob)
         now = dt.datetime.now(CHICAGO)
-        due = now >= dt.datetime(2099, 1, 2, 12, tzinfo=CHICAGO)
+        due = now >= dt.datetime(2099, 1, 2, 9, tzinfo=CHICAGO)
         if due:
             self.assertIn("unpublished draft fixture", blob)
         else:

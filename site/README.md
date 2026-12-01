@@ -50,7 +50,7 @@ Entries are one Markdown file per covered day in `site/yesterday/entries/`. `202
 date: 2026-11-29
 headline: what NOT to do
 status: draft
-publish_at: 2026-11-30T12:00:00
+publish_at: 2026-11-30T09:00:00
 worked: one focused thing at a time, eventually.
 didnt: I bounce around a lot.
 help: what games did you play as a kid that still stick with you?
@@ -62,15 +62,15 @@ A [DEV: fill this in] stays in the file. The built site skips that sentence unti
 Links look like [Dev's Magic Errands](magic-errands/).
 ```
 
-`publish_at` is Central time with no offset. `T12:00:00` is noon. The build reads that as America/Chicago, so the same line is noon CST in winter and noon CDT in summer. `status` is `draft`, `approved`, `published`, or `vetoed`.
+`publish_at` is Central time with no offset. `T09:00:00` is 9:00 AM. The build reads that as America/Chicago, so the same line is 9:00 AM CST in winter and 9:00 AM CDT in summer. `status` is `draft`, `approved`, `published`, or `vetoed`.
 
-**Add a day.** Put tomorrow morning's file in with `status: draft` and `publish_at` at the next noon Central, then push. It stays off the site until that time.
+**Add a day.** Put tomorrow morning's file in with `status: draft` and `publish_at` at the next 9:00 AM Central, then push. It stays off the site until that time.
 
 **Approve it early.** Set `status: approved` (or `published`), run `python3 site/_build/build.py`, and push. Approved and published entries go up with that push.
 
-**Veto it.** Before noon, set `status: vetoed` or delete the file, and push. A draft that has not reached `publish_at` is not in the built pages, so that is the whole veto. To take down a day that is already up, veto or delete it, run `python3 site/_build/build.py`, and push.
+**Veto it.** Before 9:00 AM, set `status: vetoed` or delete the file, and push. A draft that has not reached `publish_at` is not in the built pages, so that is the whole veto. To take down a day that is already up, veto or delete it, run `python3 site/_build/build.py`, and push.
 
-**Noon.** `.github/workflows/publish-yesterday.yml` runs at 17:00 and 18:00 UTC. It continues only when the clock in America/Chicago is in the noon hour, rebuilds, and if a due draft changed the pages, commits them and deploys. A 19:00 UTC run catches a noon run that started late. Running the workflow by hand does the same catch-up. It still will not publish a draft early. Vetoed files, deleted files, and drafts that are not due yet never appear in the built HTML.
+**9:00 AM.** `.github/workflows/publish-yesterday.yml` runs at 14:00 and 15:00 UTC. It continues only when the clock in America/Chicago is in the 9:00 AM hour, rebuilds, and if a due draft changed the pages, commits them and deploys. A 16:00 UTC run catches a 9:00 AM run that started late. Running the workflow by hand does the same catch-up. It still will not publish a draft early. Vetoed files, deleted files, and drafts that are not due yet never appear in the built HTML.
 
 A `[DEV: ...]` fill-in stays in the file until Dev replaces it or cuts it. The build leaves that sentence out of the site. A line that is only a placeholder, such as `didnt: "[DEV: ...]"`, is omitted entirely. Replace the placeholder and the next build includes the line.
 

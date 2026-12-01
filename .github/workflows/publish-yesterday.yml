@@ -1,19 +1,19 @@
 name: Publish Yesterday, Honestly
 
-# Noon America/Chicago is 17:00 UTC while daylight time is in effect (CDT, UTC-5)
-# and 18:00 UTC the rest of the year (CST, UTC-6). GitHub schedules are UTC and
+# 9:00 AM America/Chicago is 14:00 UTC while daylight time is in effect (CDT, UTC-5)
+# and 15:00 UTC the rest of the year (CST, UTC-6). GitHub schedules are UTC and
 # can start late, so both hours are listed. The job itself checks the Chicago
-# clock and only continues during the noon hour. 19:00 UTC is a catch-up when
-# the noon run was late. Drafts whose publish_at is still ahead stay off the site.
+# clock and only continues during the 9:00 AM hour. 16:00 UTC is a catch-up when
+# the 9:00 AM run was late. Drafts whose publish_at is still ahead stay off the site.
 #
 # A push from GITHUB_TOKEN does not start deploy-site.yml, so a due rebuild
 # triggers that workflow by hand. cutover stays false: this must not touch DNS.
 
 on:
   schedule:
-    - cron: "0 17 * * *"
-    - cron: "0 18 * * *"
-    - cron: "0 19 * * *"
+    - cron: "0 14 * * *"
+    - cron: "0 15 * * *"
+    - cron: "0 16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
         with:
           ref: main
 
-      - name: See if this is noon Central
+      - name: See if this is 9:00 AM Central
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
