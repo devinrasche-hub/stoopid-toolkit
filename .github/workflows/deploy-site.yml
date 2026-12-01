@@ -55,13 +55,17 @@ jobs:
 
       - name: Check the committed pages match the build script
         run: |
+          python3 site/_build/test_yesterday.py
           python3 site/_build/build.py
+          python3 site/_build/test_yesterday.py --built
           git diff --exit-code -- site || { echo "::error::site/ is out of date. Run python3 site/_build/build.py and commit."; exit 1; }
 
       - name: Stage the public files and the sign-up function
         run: |
           mkdir stage
-          rsync -a --exclude _build --exclude _cloudflare --exclude README.md site/ stage/dist/
+          # yesterday/entries is the source for the billboard. Drafts and vetoes stay in
+          # the repo for the noon job; they are not files on the built site.
+          rsync -a --exclude _build --exclude _cloudflare --exclude README.md --exclude '/yesterday/entries' site/ stage/dist/
           cp -r site/_cloudflare/. stage/
 
       - name: Find or create the Pages project
