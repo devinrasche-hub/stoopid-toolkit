@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 42 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
+<meta name="description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 43 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
 <title>THE STOOPID STUDIO</title>
 <!-- link preview -->
 <meta property="og:site_name" content="THE STOOPID SHOW">
 <meta property="og:type" content="website">
 <meta property="og:title" content="THE STOOPID STUDIO">
-<meta property="og:description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 42 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
+<meta property="og:description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 43 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
 <meta property="og:url" content="https://devinrasche-hub.github.io/stoopid-toolkit/">
 <meta property="og:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/index.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="THE STOOPID STUDIO">
-<meta name="twitter:description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 42 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
+<meta name="twitter:description" content="THE STOOPID STUDIO — free brand machines for THE STOOPID SHOW. 43 artifacts in the vault. No ads, no accounts, nothing leaves the page.">
 <meta name="twitter:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/index.jpg">
 <!-- /link preview -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M16 4 L28 16 L16 28 L4 16 Z' fill='none' stroke='%2300FFC6' stroke-width='3'/%3E%3C/svg%3E">
@@ -214,7 +214,7 @@ STUDIO">THE STOOPID
   <div class="ticker" aria-hidden="true"><div class="track" id="ticktrack"></div></div>
 
   <div class="stats">
-    <div class="stat"><div class="n" data-count="42">0</div><div class="l">ARTIFACTS IN THE VAULT</div></div>
+    <div class="stat"><div class="n" data-count="43">0</div><div class="l">ARTIFACTS IN THE VAULT</div></div>
     <div class="stat"><div class="n" data-count="0">0</div><div class="l">ADS, EVER</div></div>
     <div class="stat"><div class="n" data-count="0">0</div><div class="l">THINGS TRACKED</div></div>
     <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l">STOOPID BUT TRUE</div></div>
@@ -225,7 +225,7 @@ STUDIO">THE STOOPID
     <div>
       <div class="vkick">SUB-BASEMENT 01</div>
       <h2>THE <span>VAULT</span></h2>
-      <div class="vsub">42 ARTIFACTS &middot; NO LOCKS &middot; <b>THE DOOR WAS OPEN THE WHOLE TIME</b></div>
+      <div class="vsub">43 ARTIFACTS &middot; NO LOCKS &middot; <b>THE DOOR WAS OPEN THE WHOLE TIME</b></div>
     </div>
     <div class="wheel" aria-hidden="true"></div>
   </section>
@@ -330,6 +330,15 @@ STUDIO">THE STOOPID
       <div class="body"><h3>STOOPID SMART BLOCKS</h3>
       <p>Fill the shape, learn the thing. Every board is a hidden letter, number or shape, and solving it says what it was out loud. Counting, adding, spelling. The blocks are not mindless.</p></div>
       <div class="foot"><span class="st">STATUS: <em>GROWING BRAINS</em></span><span class="go">ENTER &#9656;</span></div>
+    </a>
+
+    <a class="item" href="stoopid_gas_organ.html" style="--ac:#FF3DA8">
+      <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <div class="meta"><span>ITEM No. 043</span><span class="cls">INSTRUMENT</span></div>
+      <canvas class="viz" data-viz="gas"></canvas>
+      <div class="body"><h3>THE GAS ORGAN</h3>
+      <p>A realistic fart simulator you can play like a piano. Neon wireframe butt and gut: the colon is the bellows, the sphincter is the reed, the cheeks are the bell. Six voices, five rooms, one Big One.</p></div>
+      <div class="foot"><span class="st">STATUS: <em>UNDER PRESSURE</em></span><span class="go">ENTER &#9656;</span></div>
     </a>
 
   </div>
@@ -977,6 +986,28 @@ VIZ.blocks = function(x,w,h,t,S){
     x.strokeStyle='#FFD23D'; x.strokeRect(w*0.5-tw/2+.5, h*0.5-11.5, tw-1, 23);
     x.fillStyle='#FFD23D'; x.fillText(lab, w*0.5, h*0.5+5);
     x.globalAlpha=1; }
+};
+
+/* 043 — the gas organ: wireframe cheeks flap, the reed rings, notes puff out */
+VIZ.gas = function(x,w,h,t,S){
+  var cx=w*.5, cy=h*.54, R=Math.min(w*.2,h*.36), beat=(t%900)/900, hit=Math.exp(-beat*5);
+  var j=Math.sin(t*.045)*hit*R*.05;
+  x.lineWidth=1;
+  [-1,1].forEach(function(sd){
+    var ox=cx+sd*(R*.82+j);
+    x.strokeStyle='#FF3DA8';
+    for(var k=1;k<=4;k++){ x.globalAlpha=.35+.15*k; x.beginPath(); x.ellipse(ox,cy,R*k/4,R*1.05,0,0,Math.PI*2); x.stroke(); }
+    for(k=1;k<=3;k++){ var yy=cy-R+k*R*.5; x.globalAlpha=.5; x.beginPath(); x.ellipse(ox,yy,R*Math.sqrt(1-Math.pow((yy-cy)/(R*1.05),2)),R*.12,0,0,Math.PI*2); x.stroke(); }
+  });
+  x.globalAlpha=1;
+  var ar=R*.13*(1+hit*.6*Math.sin(t*.3));
+  x.strokeStyle='#FFD23D'; x.lineWidth=2; x.beginPath(); x.arc(cx,cy+R*.45,Math.abs(ar),0,Math.PI*2); x.stroke(); x.lineWidth=1;
+  for(var i=0;i<3;i++){ var q=((t/900)+i/3)%1, r=R*.2+q*R*1.6; x.globalAlpha=(1-q)*.8; x.strokeStyle=['#00FFC6','#FF3DA8','#FFD23D'][i];
+    x.beginPath(); x.arc(cx,cy+R*.45+q*R*.3,r*.5,0,Math.PI*2); x.stroke(); }
+  x.globalAlpha=1;
+  var notes=['C3','E3','G3','C4'], ni=Math.floor(t/900)%4;
+  x.font=F(11,true); x.textAlign='center'; x.fillStyle='#FFD23D'; x.globalAlpha=1-beat;
+  x.fillText('\u266A '+notes[ni], cx+(ni-1.5)*R*.5, cy+R*.3-beat*R*1.2); x.globalAlpha=1;
 };
 
 /* 009 — the coin: eat it, re-mint it */
