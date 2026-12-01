@@ -14,6 +14,9 @@ import html
 import json
 import pathlib
 import re
+import shutil
+
+import yesterday
 
 BUILD = pathlib.Path(__file__).resolve().parent
 SITE = BUILD.parent
@@ -380,22 +383,61 @@ def build_embeds():
         (out / src.name).write_text(text, encoding="utf-8")
 
 
+def root_for(path):
+    """Relative prefix back to site/. One segment is '../'; a nested day is '../../'."""
+    if not path:
+        return "./"
+    return "../" * len([part for part in path.split("/") if part])
+
+
+def write_page(path, key, title, desc, body):
+    d = SITE / path
+    d.mkdir(parents=True, exist_ok=True)
+    root = None if "/" not in path else root_for(path)
+    (d / "index.html").write_text(
+        render(path, key, title, desc, body, root=root), encoding="utf-8")
+
+
+def write_yesterday(live):
+    """Archive, one permalink per visible day, and drop pages for days that are no longer visible."""
+    root = SITE / "yesterday"
+    root.mkdir(exist_ok=True)
+    keep = {entry.date.isoformat() for entry in live}
+    for child in root.iterdir():
+        if child.is_dir() and yesterday.DATE_FILE.match(child.name + ".md") and child.name not in keep:
+            shutil.rmtree(child)
+    write_page("yesterday", None, "Yesterday, Honestly | STOOPID TV",
+               "Each morning, the day before. What Dev did, what worked, what didn't, and how you can help.",
+               yesterday.home_section(live, archive=True))
+    for entry in live:
+        write_page(
+            f"yesterday/{entry.date.isoformat()}", None,
+            yesterday.page_title(entry), yesterday.blurb(entry),
+            yesterday.day_page(entry, live))
+
+
 def main():
     build_embeds()
+    live = yesterday.visible_entries(
+        yesterday.load_entries(SITE / "yesterday" / "entries"),
+        yesterday.clock())
+    home = yesterday.home_section(live) + "\n" + frame("home", "STOOPID TV")
     for path, key, title, desc, body in PAGES:
-        d = SITE / path
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(render(path, key, title, desc, body), encoding="utf-8")
+        if path == "":
+            body = home
+        write_page(path, key, title, desc, body)
+    write_yesterday(live)
     # 404 can be served from any depth, so it uses root-absolute links.
     (SITE / "404.html").write_text(
         render("404", None, "No signal | STOOPID TV", "Page not found.", NOTFOUND,
                root="/", canonical=CANONICAL + "/"), encoding="utf-8")
-    urls = "\n".join(f"  <url><loc>{CANONICAL}/{p}</loc></url>" for p, *_ in PAGES)
+    extra = ["yesterday"] + [f"yesterday/{entry.date.isoformat()}" for entry in sorted(live, key=lambda e: e.date)]
+    urls = "\n".join(f"  <url><loc>{CANONICAL}/{p}</loc></url>" for p, *_ in list(PAGES) + [(p,) for p in extra])
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n", encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {CANONICAL}/sitemap.xml\n", encoding="utf-8")
-    print(f"built {len(PAGES)} pages into {SITE}")
+    print(f"built {len(PAGES) + 1 + len(live)} pages into {SITE}")
 
 
 if __name__ == "__main__":

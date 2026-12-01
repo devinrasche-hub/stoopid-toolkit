@@ -153,3 +153,31 @@
   }
   setTimeout(tick, 3500);
 })();
+
+// "· yesterday" when a billboard date is yesterday in America/Chicago.
+// The word is not baked into the HTML, so a rebuild at another hour stays the same.
+(function () {
+  var nodes = document.querySelectorAll(".yh-rel");
+  if (!nodes.length || !window.Intl || !Intl.DateTimeFormat) return;
+  var fmt;
+  try {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+  } catch (e) { return; }
+  function key(d) {
+    var g = {};
+    fmt.formatToParts(d).forEach(function (p) { g[p.type] = p.value; });
+    return g.year + "-" + g.month + "-" + g.day;
+  }
+  var today = key(new Date()).split("-").map(Number);
+  var prev = new Date(Date.UTC(today[0], today[1] - 1, today[2] - 1));
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var yest = prev.getUTCFullYear() + "-" + pad(prev.getUTCMonth() + 1) + "-" + pad(prev.getUTCDate());
+  [].forEach.call(nodes, function (el) {
+    if (el.getAttribute("data-date") === yest) el.textContent = "\u00b7 yesterday";
+  });
+})();

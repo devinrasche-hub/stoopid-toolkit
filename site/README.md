@@ -39,6 +39,45 @@ Reading requests (Cloudflare dashboard → D1 → `stoopidtv_signups` → Consol
 SELECT created_at, slot, name, email, promote, link FROM billboard_requests ORDER BY created_at DESC;
 ```
 
+## Yesterday, Honestly
+
+A daily billboard at the top of the homepage. Each entry is the day before: what Dev did, what worked, what didn't, and an optional line on how to help. The newest published day is the big board. Earlier days sit under it. A single day can be shared at `/yesterday/YYYY-MM-DD/`, and `/yesterday/` is the whole board.
+
+Entries are one Markdown file per covered day in `site/yesterday/entries/`. `2026-11-29.md` is Sunday, Nov 29, even though it goes up Monday. A bot can write the file. Dev can edit it in any text editor.
+
+```markdown
+---
+date: 2026-11-29
+headline: what NOT to do
+status: draft
+publish_at: 2026-11-30T12:00:00
+worked: one focused thing at a time, eventually.
+didnt: I bounce around a lot.
+help: what games did you play as a kid that still stick with you?
+---
+
+First paragraph of the day.
+
+A [DEV: fill this in] stays in the file. The built site skips that sentence until it's replaced or cut.
+Links look like [Dev's Magic Errands](magic-errands/).
+```
+
+`publish_at` is Central time with no offset. `T12:00:00` is noon. The build reads that as America/Chicago, so the same line is noon CST in winter and noon CDT in summer. `status` is `draft`, `approved`, `published`, or `vetoed`.
+
+**Add a day.** Put tomorrow morning's file in with `status: draft` and `publish_at` at the next noon Central, then push. It stays off the site until that time.
+
+**Approve it early.** Set `status: approved` (or `published`), run `python3 site/_build/build.py`, and push. Approved and published entries go up with that push.
+
+**Veto it.** Before noon, set `status: vetoed` or delete the file, and push. A draft that has not reached `publish_at` is not in the built pages, so that is the whole veto. To take down a day that is already up, veto or delete it, run `python3 site/_build/build.py`, and push.
+
+**Noon.** `.github/workflows/publish-yesterday.yml` runs at 17:00 and 18:00 UTC. It continues only when the clock in America/Chicago is in the noon hour, rebuilds, and if a due draft changed the pages, commits them and deploys. A 19:00 UTC run catches a noon run that started late. Running the workflow by hand does the same catch-up. It still will not publish a draft early. Vetoed files, deleted files, and drafts that are not due yet never appear in the built HTML.
+
+A `[DEV: ...]` fill-in stays in the file until Dev replaces it or cuts it. The build leaves that sentence out of the site. A line that is only a placeholder, such as `didnt: "[DEV: ...]"`, is omitted entirely. Replace the placeholder and the next build includes the line.
+
+`2026-11-26.md` (vetoed) and `2099-01-01.md` (a draft that is not due) are fixtures so the build can prove those days stay off the site. Delete them whenever you like.
+
+This repo is public. A veto keeps a day off stoopidtv.com. It does not erase the git commit. Don't put passwords, addresses, or anything else that shouldn't be in a public repo into a draft.
+
 ## The Unmade Museum
 
 `museum/` is the game, served as-is (it isn't built by `build.py`). To ship a new build, replace `museum/index.html`, then re-add the link-preview block (`og:` / `twitter:` tags, marked with a comment near the top of `<head>`). `exhibits/` rarely changes. `_headers` stops other sites from framing it. The homepage section and trailer (`assets/museum-trailer.mp4`, `assets/museum-poster.jpg`) live outside `museum/` so a new build can't break them.
