@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HITCHED — THE STOOPID SHOW</title>
 <!-- link preview -->
-<meta name="description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around: clove, bowline, running bowline, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta name="description" content="A tap-through hitch deck for tree work. Fourteen knots in 3D rope you can turn around: clove (and clove in the bight), bowline, running bowline, slipped half hitch, mooring hitch, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
 <meta property="og:site_name" content="THE STOOPID SHOW">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://devinrasche-hub.github.io/stoopid-toolkit/stoopid_hitched.html">
@@ -14,11 +14,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HITCHED">
-<meta name="twitter:description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around: clove, bowline, running bowline, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta name="twitter:description" content="A tap-through hitch deck for tree work. Fourteen knots in 3D rope you can turn around: clove (and clove in the bight), bowline, running bowline, slipped half hitch, mooring hitch, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
 <meta name="twitter:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/stoopid_hitched.jpg">
 <!-- /link preview -->
 <meta property="og:title" content="HITCHED">
-<meta property="og:description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around. — THE STOOPID SHOW">
+<meta property="og:description" content="A tap-through hitch deck for tree work. Fourteen knots in 3D rope you can turn around. — THE STOOPID SHOW">
 <meta name="theme-color" content="#000000">
 <style>
   :root{ --teal:#00FFC6; --pink:#FF3DA8; --gold:#FFD23D; --orange:#FFB23D; --red:#FF2D2D; --blue:#3DA8FF;
@@ -36,6 +36,12 @@
   .sub{font-size:11px; letter-spacing:1.5px; color:var(--dim); margin-top:6px;}
   #jobBtn{border:1px solid var(--gold); color:var(--gold); padding:9px 14px; font-size:12px; letter-spacing:2px; font-weight:bold;}
   #jobBtn:hover{background:var(--gold); color:#000;}
+  .hbtns{display:flex; gap:8px; flex-wrap:wrap;}
+  #wordsBtn{border:1px solid var(--line); color:var(--ink); padding:9px 14px; font-size:12px; letter-spacing:2px; font-weight:bold;}
+  #wordsBtn:hover{border-color:var(--dim);}
+  .word{padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.55;}
+  .word b{color:var(--teal); letter-spacing:2px; display:block; margin-bottom:2px;}
+  .word button{color:var(--gold); font-size:11px; letter-spacing:1.5px; margin-top:4px; padding:0;}
 
   /* knot chips */
   #picker{display:flex; gap:8px; overflow-x:auto; padding:8px 16px 12px; scrollbar-width:thin; scroll-snap-type:x proximity;}
@@ -107,12 +113,12 @@
   footer{max-width:1400px; margin:14px auto 0; padding:0 16px; font-size:10px; letter-spacing:2px; color:var(--dimmer);}
 
   /* job sheet */
-  #jobs{position:fixed; inset:0; background:rgba(0,0,0,.86); z-index:50; display:none; align-items:center; justify-content:center; padding:16px;}
-  #jobs.on{display:flex;}
-  #jobs .box{background:var(--panel); border:1px solid var(--gold); max-width:640px; width:100%; max-height:90vh; overflow:auto;}
-  #jobs .hd{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);}
-  #jobs .hd b{color:var(--gold); letter-spacing:3px;}
-  #jobs .x{font-size:20px; color:var(--dim); padding:0 6px;}
+  #jobs,#words{position:fixed; inset:0; background:rgba(0,0,0,.86); z-index:50; display:none; align-items:center; justify-content:center; padding:16px;}
+  #jobs.on,#words.on{display:flex;}
+  #jobs .box,#words .box{background:var(--panel); border:1px solid var(--gold); max-width:640px; width:100%; max-height:90vh; overflow:auto;}
+  #jobs .hd,#words .hd{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);}
+  #jobs .hd b,#words .hd b{color:var(--gold); letter-spacing:3px;}
+  #jobs .x,#words .x{font-size:20px; color:var(--dim); padding:0 6px;}
   .job{display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.4;}
   .job:hover{background:#10101c;}
   .job span:last-child{color:var(--teal); font-weight:bold; letter-spacing:1px; font-size:12px; text-align:right; flex:0 0 auto; max-width:45%;}
@@ -130,7 +136,7 @@
     <h1>HITCH<b>ED</b></h1>
     <div class="sub">A TAP-THROUGH HITCH DECK FOR TREE WORK. TAP TO TIE. DRAG TO TURN IT AROUND.</div>
   </div>
-  <button id="jobBtn">WHICH KNOT FOR THE JOB? &#9656;</button>
+  <div class="hbtns"><button id="wordsBtn">ROPE WORDS</button><button id="jobBtn">WHICH KNOT FOR THE JOB? &#9656;</button></div>
 </header>
 
 <nav id="picker" aria-label="Pick a hitch"></nav>
@@ -183,6 +189,13 @@
   <div class="box">
     <div class="hd"><b>WHAT ARE YOU DOING?</b><button class="x" id="jobsX" aria-label="Close">&times;</button></div>
     <div id="jobList"></div>
+  </div>
+</div>
+
+<div id="words" role="dialog" aria-label="Rope words">
+  <div class="box">
+    <div class="hd"><b>ROPE WORDS</b><button class="x" id="wordsX" aria-label="Close">&times;</button></div>
+    <div id="wordList"></div>
   </div>
 </div>
 
@@ -424,8 +437,48 @@ function buildRunningBowline(){
   return {limb:{c:[0,150,0],R:22,L:520}, ropes:[rope(P,{tip:true,fade:'start'})]};
 }
 
+function buildSlipped(){
+  const P=new Path();
+  P.add([-6,-330,r0],[-6,-230,r0]).mark('lblS').add([-6,-140,r0],[-6,-40,r0],[-6,-14,r0]).mark('sp');
+  P.wind(LIMB,90,1,[[0,270,-6,6,r0,'over']]);
+  P.add([8,-47,14],[6,-53,32]);
+  const H=Fr([-6,-62,r0],[0,-1,0],[0,0,1]);
+  P.wind(H,90,-1,[[0,270,-6,-10,[22,22,11,11,11,11],'a1'],[270,360,-10,-12,11,'a2'],[360,380,-12,2,11,'tuck']]);
+  P.add(fp(H,384,9,15),fp(H,388,14,28),fp(H,397,14,31),fp(H,402,8,17)).mark('bight');
+  P.add(fp(H,401,-2,11),fp(H,400,-16,11)).mark('back');
+  P.add(fp(H,400,-23,19),fp(H,400,-14,32),fp(H,400,22,38)).mark('end');
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+function buildCloveBight(pose){
+  const P=new Path();
+  if(pose===0){
+    const X=70;
+    P.add([X+28,-330,0],[X+28,-200,0]).mark('lblS').add([X+34,-100,0],[X+52,-62,-2],[X+70,-48,-4]);
+    const loop=(cx,cy,r)=>{ for(let k=1;k<=24;k++){ const f=k/24*Math.PI*2; P.add([cx+r*Math.sin(f),cy-r*Math.cos(f),k<3||k>21?(k<3?-3:3):0]); } };
+    loop(X+70,-10,38); P.add([X+92,-62,4],[X+118,-74,0],[X+146,-64,-2],[X+170,-48,-4]);
+    loop(X+170,-10,38); P.add([X+192,-62,4],[X+212,-110,0],[X+220,-200,0]).mark('end');
+  } else {
+    const loose=pose===1, x0=loose?140:-10, ra=loose?60:r0, rb=loose?71:r1, fr=Fr([x0,0,0],[1,0,0],[0,0,1]);
+    P.add([x0-6,-330,ra],[x0-6,-200,ra]).mark('lblS').add([x0-6,-90,ra],[x0-6,-25,ra]);
+    P.wind(fr,90,1,cloveSegs(ra,rb));
+    P.add(fp(fr,4,7,ra+5),fp(fr,-6,9,ra+20),fp(fr,-12,11,ra+40)).mark('end');
+  }
+  return {limb:{c:[-280,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+function buildMooring(){
+  const rl=16+RR, LM=Fr([0,60,0],[1,0,0],[0,0,1]);
+  const P=new Path();
+  P.add([-8,-330,-6],[-8,-200,-10]).mark('lblS').add([-8,-100,-15],[-8,-20,-19],[-8,40,-rl]).mark('sp');
+  P.wind(LM,270,-1,[[0,180,-8,14,rl,'over']]);
+  P.add([15,30,18],[16,-30,2],[16,-66,-6]).mark('leg');
+  P.add([14,-96,-8],[0,-106,-7],[-14,-104,-7],[-26,-92,-8],[-26,-76,-8],[-12,-66,-8],[4,-70,-6],[14,-80,-3]).mark('loop');
+  P.add([24,-88,-6],[12,-86,-1],[-2,-86,-12],[-8,-86,-23],[-16,-88,-21],[-8,-91,-23],[-2,-92,-12],[12,-93,-1],[24,-96,-6]).mark('bight');
+  P.add([27,-122,-6],[28,-175,-4]).mark('end');
+  return {limb:{c:[0,60,0],R:16,L:420}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
 /* ======================= knot deck ======================= */
-const CATS={ 'LOOP':'#FF8A3D', 'TIE-OFF':'#FFD23D', 'RIGGING':'#FF3DA8', 'ADJUST':'#3DA8FF', 'FRICTION':'#00FFC6' };
+const CATS={ 'LOOP':'#FF8A3D', 'TIE-OFF':'#FFD23D', 'RIGGING':'#FF3DA8', 'ADJUST':'#3DA8FF', 'FRICTION':'#00FFC6', 'QUICK-RELEASE':'#B98CFF' };
 const KNOTS=[
 { id:'clove', name:'CLOVE HITCH', aka:'two turns, one X', cat:'TIE-OFF',
   blurb:'The quick hitch. Two turns around the limb and the end tucked under the crossing. Fast to tie and adjust, but it can slip or roll when the load shifts, so back it up when it matters.',
@@ -441,6 +494,20 @@ const KNOTS=[
   use:['Tying a line off to a limb, post, or stub for a quick, temporary hold','A tag line or control line where you\'ll want to adjust it','On a carabiner, clipped in the bight, for an adjustable positioning hitch (with training)','As the start of lashings and as the base for two half hitches'],
   tips:['Can be tied in the bight and dropped over a stub or the end of a pole, no end needed','Snug it and back it up with two half hitches around the standing part, or a stopper, when the load matters','Easy to adjust before it\'s loaded: feed rope through the turns','Seen from the back: two neat parallel turns. From the front: the X'],
   watch:['Rolls and loosens if the object turns, or the pull comes from changing directions','Can slip on smooth, small-diameter, or very slick surfaces','Not a stand-alone tie-off for a lowering line or anything life support','Jams hard after a heavy load and can be a pain to untie'],
+  stats:{hold:2,tie:5,untie:4,adjust:4} },
+
+{ id:'clovebight', name:'CLOVE IN THE BIGHT', aka:'the drop-over clove', cat:'TIE-OFF',
+  blurb:'The same clove hitch, tied without the end: two loops, stacked, dropped over a stub, a post top, or a carabiner. Seconds to tie when the end is busy or far away.',
+  build:()=>[buildCloveBight(0),buildCloveBight(1),buildCloveBight(2)], view:{c:[40,-24,0],span:400,yaw:-0.55,pitch:0.2},
+  labels:[[0,'lblS','STANDING PART']],
+  steps:[
+   {pose:0,t:'Two loops',d:'In the middle of the rope, make two loops side by side, <em>twisted the same way</em>.'},
+   {pose:1,t:'Stack them',d:'Slide the right-hand loop <em>behind</em> the left-hand one. Don\'t flip either loop.'},
+   {pose:2,t:'Drop it over',d:'Drop both loops over the stub or limb end (or clip them into a carabiner) and pull both ends to snug it.'},
+   {pose:2,t:'Check it',d:'It should look exactly like a clove hitch: two turns, ends leaving in opposite directions under the X. If it falls apart, one loop was twisted the wrong way.'}],
+  use:['A fast clove over a cut stub, post top, or the end of a pole','Clipping a clove into a carabiner for an adjustable tie-in point (with training)','When the end of the rope is already tied to something'],
+  tips:['The bight version and the end version make the same knot, so everything on the Clove Hitch card applies','Practice the twist: both loops the same way, back loop behind front loop','Works only where you can get over the end of whatever you\'re tying to'],
+  watch:['Same weaknesses as any clove: can roll or slip when the load shifts, back it up when it matters','If one loop is twisted the other way, you get no knot at all, just a tangle that slides off'],
   stats:{hold:2,tie:5,untie:4,adjust:4} },
 
 { id:'rt2hh', name:'ROUND TURN & TWO HALF HITCHES', aka:'the tie-off that unties', cat:'TIE-OFF',
@@ -493,6 +560,37 @@ const KNOTS=[
   tips:['Set the bowline before you run it up: the bowline is what holds, the noose just chokes','Run the noose up tight to the limb, and as close to where you want the pull as you safely can','To retrieve it: slack the line and the noose opens, then pull it off with the tail or a retrieval line','Same backups as a bowline: a Yosemite finish or a stopper if it will be loaded and unloaded'],
   watch:['Never around a person. It\'s a noose','Needs steady tension to stay choked. Slack lines let it slide down or open','Rigging and pull-line loads are big: plan the drop zone and keep people out of the bight','Not life support'],
   stats:{hold:3,tie:3,untie:5,adjust:3} },
+
+{ id:'slipped', name:'SLIPPED HALF HITCH', aka:'the one-pull release', cat:'QUICK-RELEASE',
+  blurb:'A half hitch finished with a bight instead of the end. It holds a light, steady pull, and one yank on the tail pulls the bight out and lets it go.',
+  build:()=>[buildSlipped()], view:{c:[2,-38,0],span:220,yaw:0.36,pitch:0.24},
+  labels:[[0,'lblS','STANDING PART → LOAD'],[0,'end','PULL TO RELEASE']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> hangs to the load.'},
+   {upto:'over',t:'Around the limb',d:'Take the end over and around the limb.'},
+   {upto:'a2',t:'Around the standing part',d:'Bring it down and around the standing part.'},
+   {upto:'tuck',t:'Under the nip',d:'Start the half hitch: go <em>under</em> your own part where it crosses.'},
+   {upto:'bight',t:'Bight, not the end',d:'Don\'t pull the end through. Fold it into a <em>bight</em> and push only the fold through.'},
+   {upto:'end',t:'Snug, tail free',d:'Snug the hitch on the bight. A firm pull on the tail pulls the bight out and the hitch falls open.'}],
+  use:['Tying off something light you\'ll want to release with one pull: a rope bag, a tarp, a tag line between moves','A quick-release on the last of a series of half hitches','Holding a coil or bundle together'],
+  tips:['Leave the tail where you can reach it and where nothing will snag it','For more hold, add a round turn first and a full half hitch, and make only the last one slipped','A slip on any knot works the same way: finish with a bight and the tail becomes a release'],
+  watch:['Anything that tugs the tail (brush, a swinging limb, a person) releases it','Shakes loose under on-and-off loads','Never for rigging, lowering, or anything overhead or life support'],
+  stats:{hold:1,tie:5,untie:5,adjust:2} },
+
+{ id:'mooring', name:'MOORING HITCH', aka:'quick-release around a post', cat:'QUICK-RELEASE',
+  blurb:'Around the limb or post, a loop in the tail, and a bight of the tail locked under the standing part. Holds a steady pull, and pulling the tail lets it all go. Sources call it rather insecure: light, temporary jobs only.',
+  build:()=>[buildMooring()], view:{c:[0,-40,0],span:300,yaw:0.42,pitch:0.12},
+  labels:[[0,'lblS','STANDING PART → LOAD'],[0,'end','PULL TO RELEASE']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> runs to the load.'},
+   {upto:'over',t:'Behind and over',d:'Pass the rope <em>behind and over</em> the limb or post, and down the front.'},
+   {upto:'loop',t:'Loop on the standing part',d:'With the tail, form a loop that lies against the standing part.'},
+   {upto:'bight',t:'Bight under the standing part',d:'Push a <em>bight</em> of the tail across the loop and <em>under the standing part</em>.'},
+   {upto:'end',t:'Tighten, release',d:'Tighten the loop onto the bight to take the load. To let go, pull the tail. (Drawn from the Animated Knots description. Check it against a knot book before you rely on it.)'}],
+  use:['Briefly holding something light with a one-pull release: a rope bag, a tarp line, a boat or kayak while you climb in','Tying up a line you\'ll release from a distance with a long tail'],
+  tips:['Keep the tail long enough to reach','Snug it before loading: loose, it can slide or jam','If you need a quick-release you can trust more, knot references point to the tumble hitch or a slipped buntline'],
+  watch:['Rated "rather insecure" by knot references. Never for rigging, lowering, or anything over people','Don\'t leave it on for long or tied loosely: it can jam or come undone','Quick-release hitches are dangerous anywhere a person\'s weight is involved'],
+  stats:{hold:1,tie:3,untie:5,adjust:2} },
 
 { id:'timber', name:'TIMBER HITCH', aka:'the log grabber', cat:'RIGGING',
   blurb:'A loop around the piece with the end twisted around itself. It chokes down tighter the harder you pull, then falls apart the moment the load comes off.',
@@ -604,6 +702,9 @@ const KNOTS=[
 ];
 
 const JOBS=[
+ ['Tie a clove fast over a stub, post top, or carabiner, no end needed','clovebight'],
+ ['Tie off something light that lets go with one pull on the tail','slipped'],
+ ['Quick-release tie-off around a post, light and temporary','mooring'],
  ['Put a fixed loop in the end of a rope','bowline'],
  ['Pull a limb or top over, or tie a line to a limb you can\'t reach','runbow'],
  ['Tie a rope to a limb, quick and temporary','clove'],
@@ -902,6 +1003,7 @@ document.getElementById('flip').onclick=()=>{ view.ty+=Math.PI; };
 document.getElementById('resetV').onclick=()=>{ const n=Math.round((view.ty-K.view.yaw)/(2*Math.PI)); view.ty=K.view.yaw+n*2*Math.PI; view.tp=K.view.pitch; };
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
 window.addEventListener('keydown',e=>{
+  if(words.classList.contains('on')) return;
   if(document.getElementById('jobs').classList.contains('on')){ if(e.key==='Escape') closeJobs(); return; }
   if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); next(); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
@@ -922,6 +1024,29 @@ document.getElementById('jobBtn').onclick=()=>jobs.classList.add('on');
 document.getElementById('jobsX').onclick=closeJobs;
 jobs.addEventListener('click',e=>{ if(e.target===jobs) closeJobs(); });
 
+
+const WORDS=[
+ ['BIGHT','A U-shaped fold in the rope, anywhere along it, with the legs not crossing. "Tied in the bight" means tied with that fold instead of the end, so the end can stay put.','clovebight'],
+ ['LOOP','A bight whose legs cross. The bowline starts with a small loop, the "rabbit hole."','bowline'],
+ ['STANDING PART','The long side of the rope that takes the load or runs to the other end. You don\'t tie with it, you tie around it.',null],
+ ['WORKING END','The end you move to make the knot. On these diagrams it has pink tape.',null],
+ ['TAIL','Whatever working end is left sticking out of a finished knot. Leave enough: short tails pull out.',null],
+ ['TURN / ROUND TURN','A turn passes once around something. A round turn goes all the way around, so the rope wraps it twice on one side. More wrap, more friction.','rt2hh'],
+ ['HITCH','A knot that ties a rope to something else (a limb, a post, another rope) and needs that thing to hold its shape.','clove'],
+ ['NIP','The spot where rope pinches rope against the object. Half hitches hold by the nip.','slipped'],
+ ['SLIPPED','Finished with a bight instead of the end, so a pull on the tail releases it.','slipped'],
+ ['DRESS & SET','Dress: line every part up neat, no crossovers. Set: pull every strand tight before loading. A badly dressed knot is a weaker knot.','prusik'],
+ ['STOPPER','A knot in the tail (figure 8, double overhand) so the tail can\'t pull back through.','blakes'],
+ ['CAPSIZE','When a knot flips into a different shape under load, usually a weaker one or none at all.','bowline'],
+ ['LIFE SUPPORT','Anything holding a person. Different gear ratings, different rules, real training.','blakes']
+];
+document.getElementById('wordList').innerHTML=WORDS.map(([w,d,id])=>`<div class="word"><b>${w}</b>${d}${id?`<br><button data-id="${id}">SEE IT: ${KNOTS.find(k=>k.id===id).name} &#9656;</button>`:''}</div>`).join('');
+const words=document.getElementById('words');
+document.querySelectorAll('.word button').forEach(b=>b.onclick=()=>{ words.classList.remove('on'); selectKnot(b.dataset.id); document.getElementById('stageWrap').scrollIntoView({behavior:'smooth',block:'start'}); });
+document.getElementById('wordsBtn').onclick=()=>words.classList.add('on');
+document.getElementById('wordsX').onclick=()=>words.classList.remove('on');
+words.addEventListener('click',e=>{ if(e.target===words) words.classList.remove('on'); });
+window.addEventListener('keydown',e=>{ if(e.key==='Escape') words.classList.remove('on'); });
 window.addEventListener('resize',resize);
 new ResizeObserver(resize).observe(document.getElementById('stageWrap'));
 resize();
