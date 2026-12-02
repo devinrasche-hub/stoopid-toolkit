@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HITCHED — THE STOOPID SHOW</title>
+<!-- link preview -->
+<meta name="description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around: clove, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta property="og:site_name" content="THE STOOPID SHOW">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://devinrasche-hub.github.io/stoopid-toolkit/stoopid_hitched.html">
+<meta property="og:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/stoopid_hitched.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HITCHED">
+<meta name="twitter:description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around: clove, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta name="twitter:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/stoopid_hitched.jpg">
+<!-- /link preview -->
+<meta property="og:title" content="HITCHED">
+<meta property="og:description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around. — THE STOOPID SHOW">
+<meta name="theme-color" content="#000000">
+<style>
+  :root{ --teal:#00FFC6; --pink:#FF3DA8; --gold:#FFD23D; --orange:#FFB23D; --red:#FF2D2D; --blue:#3DA8FF;
+    --bg:#000; --panel:#07070d; --line:#1d1d2c; --ink:#ecebf5; --dim:#8a88a6; --dimmer:#55536e;
+    --mono:"Courier New",ui-monospace,monospace; }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg); color:var(--ink); font-family:var(--mono);}
+  body{min-height:100vh; padding-bottom:40px;}
+  button{font-family:inherit; cursor:pointer; color:inherit; background:none; border:none;}
+
+  header{padding:14px 16px 8px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .kick{font-size:10px; letter-spacing:3px; color:var(--dim);}
+  h1{font-size:clamp(30px,6vw,46px); letter-spacing:.12em; line-height:1; margin-top:4px;}
+  h1 b{color:var(--gold);}
+  .sub{font-size:11px; letter-spacing:1.5px; color:var(--dim); margin-top:6px;}
+  #jobBtn{border:1px solid var(--gold); color:var(--gold); padding:9px 14px; font-size:12px; letter-spacing:2px; font-weight:bold;}
+  #jobBtn:hover{background:var(--gold); color:#000;}
+
+  /* knot chips */
+  #picker{display:flex; gap:8px; overflow-x:auto; padding:8px 16px 12px; scrollbar-width:thin; scroll-snap-type:x proximity;}
+  .chip{flex:0 0 auto; scroll-snap-align:start; border:1px solid var(--line); background:var(--panel); padding:8px 12px 9px; text-align:left; min-width:128px;}
+  .chip .cat{font-size:9px; letter-spacing:2px; color:var(--dim); display:flex; align-items:center; gap:6px;}
+  .chip .cat i{width:7px; height:7px; border-radius:50%; display:inline-block;}
+  .chip .nm{font-size:13px; font-weight:bold; letter-spacing:1px; margin-top:4px; white-space:nowrap;}
+  .chip.on{border-color:var(--teal); box-shadow:0 0 0 1px var(--teal) inset;}
+  .chip.on .nm{color:var(--teal);}
+
+  main{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr); gap:14px; padding:0 16px; max-width:1400px; margin:0 auto;}
+  @media (max-width:860px){ main{grid-template-columns:1fr;} }
+
+  /* stage */
+  #stageWrap{position:relative; border:1px solid var(--line); background:radial-gradient(ellipse at 50% 40%, #0d1020 0%, #030306 70%); min-height:340px; height:min(68vh,640px); touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;}
+  @media (max-width:860px){ #stageWrap{height:min(58vh,520px);} }
+  #cv{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab;}
+  #cv.drag{cursor:grabbing;}
+  .ov{position:absolute; pointer-events:none; font-size:10px; letter-spacing:2px; color:var(--dim);}
+  #stepNo{left:12px; top:10px; color:var(--teal); font-weight:bold; font-size:12px;}
+  #hint{right:12px; top:10px; text-align:right; line-height:1.6;}
+  #viewBtns{position:absolute; right:10px; bottom:10px; display:flex; gap:6px;}
+  #viewBtns button{border:1px solid var(--line); background:rgba(0,0,0,.6); font-size:10px; letter-spacing:1.5px; padding:6px 9px; color:var(--dim);}
+  #viewBtns button:hover{color:var(--ink); border-color:var(--dim);}
+  #dots{position:absolute; left:12px; top:32px; display:flex; gap:5px; pointer-events:auto;}
+  #dots button{width:22px; height:6px; background:#22223a;}
+  #dots button.done{background:#2f6f63;}
+  #dots button.on{background:var(--teal);}
+
+  /* step card */
+  #stepCard{border:1px solid var(--line); border-top:none; background:var(--panel); padding:14px 14px 12px;}
+  #stepT{font-size:17px; font-weight:bold; letter-spacing:1px; color:var(--gold);}
+  #stepD{font-size:14px; line-height:1.55; margin-top:6px; min-height:3.1em;}
+  #stepD em{color:var(--pink); font-style:normal; font-weight:bold;}
+  .ctrl{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .ctrl button{border:1px solid var(--line); padding:11px 14px; font-size:12px; letter-spacing:2px; font-weight:bold; background:#0b0b14;}
+  .ctrl button:hover{border-color:var(--dim);}
+  #next{flex:1; border-color:var(--teal); color:var(--teal); min-width:140px;}
+  #next:hover{background:var(--teal); color:#000;}
+  #play.on{border-color:var(--pink); color:var(--pink);}
+
+  /* info */
+  #info{border:1px solid var(--line); background:var(--panel); align-self:start;}
+  #info .top{padding:14px 14px 10px; border-bottom:1px solid var(--line);}
+  #kName{font-size:24px; font-weight:bold; letter-spacing:2px;}
+  #kAka{font-size:11px; color:var(--dim); letter-spacing:1px; margin-top:3px;}
+  #kBlurb{font-size:13px; line-height:1.55; margin-top:9px;}
+  #kLife{display:none; margin-top:10px; font-size:11px; line-height:1.5; letter-spacing:.5px; border:1px solid var(--red); color:#ffb3b3; padding:8px 10px;}
+  #kLife b{color:var(--red); letter-spacing:2px;}
+  .tabs{display:flex; border-bottom:1px solid var(--line);}
+  .tabs button{flex:1; padding:11px 4px; font-size:11px; letter-spacing:2px; color:var(--dim); border-right:1px solid var(--line);}
+  .tabs button:last-child{border-right:none;}
+  .tabs button.on{color:#000; background:var(--teal); font-weight:bold;}
+  #tabBody{padding:12px 14px 16px; font-size:13px; line-height:1.55;}
+  #tabBody ul{list-style:none;}
+  #tabBody li{padding:7px 0 7px 18px; position:relative; border-bottom:1px dashed #17172a;}
+  #tabBody li:last-child{border-bottom:none;}
+  #tabBody li:before{content:'▸'; position:absolute; left:0; color:var(--teal);}
+  #tabBody.watch li:before{content:'✕'; color:var(--red);}
+  #tabBody b{color:var(--gold);}
+  .stat{display:grid; grid-template-columns:110px 1fr 28px; align-items:center; gap:10px; padding:7px 0; font-size:11px; letter-spacing:1.5px;}
+  .bar{height:8px; background:#15152a; position:relative;}
+  .bar i{position:absolute; left:0; top:0; bottom:0; background:var(--teal);}
+  .statnote{font-size:11px; color:var(--dim); margin-top:10px; line-height:1.5;}
+
+  #safety{max-width:1400px; margin:16px auto 0; padding:0 16px;}
+  #safety div{border:1px solid #3a1212; background:#0d0505; padding:12px 14px; font-size:12px; line-height:1.6; color:#d9b5b5;}
+  #safety b{color:var(--red); letter-spacing:2px;}
+  footer{max-width:1400px; margin:14px auto 0; padding:0 16px; font-size:10px; letter-spacing:2px; color:var(--dimmer);}
+
+  /* job sheet */
+  #jobs{position:fixed; inset:0; background:rgba(0,0,0,.86); z-index:50; display:none; align-items:center; justify-content:center; padding:16px;}
+  #jobs.on{display:flex;}
+  #jobs .box{background:var(--panel); border:1px solid var(--gold); max-width:640px; width:100%; max-height:90vh; overflow:auto;}
+  #jobs .hd{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);}
+  #jobs .hd b{color:var(--gold); letter-spacing:3px;}
+  #jobs .x{font-size:20px; color:var(--dim); padding:0 6px;}
+  .job{display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.4;}
+  .job:hover{background:#10101c;}
+  .job span:last-child{color:var(--teal); font-weight:bold; letter-spacing:1px; font-size:12px; text-align:right; flex:0 0 auto; max-width:45%;}
+
+  .vault-return{position:fixed;left:16px;bottom:0;z-index:999;font-family:'Courier New',monospace;font-size:10px;letter-spacing:2px;color:#00FFC6;background:#000;border:1px solid #00FFC6;border-bottom:none;padding:5px 13px;text-decoration:none;opacity:.55;transition:opacity .15s}
+  .vault-return:hover{opacity:1;background:#00FFC6;color:#000}
+</style>
+</head>
+<body>
+<a class="vault-return" href="index.html">&#9666; THE VAULT</a>
+
+<header>
+  <div>
+    <div class="kick">STOOPID LABS · DEPT. OF STAYING IN THE TREE</div>
+    <h1>HITCH<b>ED</b></h1>
+    <div class="sub">A TAP-THROUGH HITCH DECK FOR TREE WORK. TAP TO TIE. DRAG TO TURN IT AROUND.</div>
+  </div>
+  <button id="jobBtn">WHICH KNOT FOR THE JOB? &#9656;</button>
+</header>
+
+<nav id="picker" aria-label="Pick a hitch"></nav>
+
+<main>
+  <section>
+    <div id="stageWrap">
+      <canvas id="cv" aria-label="3D knot diagram. Tap for the next step, drag to rotate."></canvas>
+      <div class="ov" id="stepNo">STEP 1 / 6</div>
+      <div class="ov" id="hint">TAP = NEXT STEP<br>DRAG = TURN IT</div>
+      <div id="dots"></div>
+      <div id="viewBtns">
+        <button id="flip" title="Look at the back side">&#8634; BACK SIDE</button>
+        <button id="resetV" title="Reset the view">RESET VIEW</button>
+      </div>
+    </div>
+    <div id="stepCard">
+      <div id="stepT"></div>
+      <div id="stepD"></div>
+      <div class="ctrl">
+        <button id="prev">&#9664; BACK</button>
+        <button id="next">NEXT STEP &#9654;</button>
+        <button id="replay" title="Tie it again from the start">&#8635; AGAIN</button>
+        <button id="play" title="Auto-play the steps">&#9654;&#9654; AUTO</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="info">
+    <div class="top">
+      <div id="kName"></div>
+      <div id="kAka"></div>
+      <div id="kBlurb"></div>
+      <div id="kLife"></div>
+    </div>
+    <div class="tabs">
+      <button data-tab="use" class="on">USE IT FOR</button>
+      <button data-tab="tips">TIPS</button>
+      <button data-tab="watch">WATCH OUT</button>
+      <button data-tab="stats">STATS</button>
+    </div>
+    <div id="tabBody"></div>
+  </aside>
+</main>
+
+<div id="safety"><div><b>REFERENCE, NOT CERTIFICATION.</b> Tree work kills people. This deck helps you remember and recognize knots; it does not make you qualified to bet your body on them. Learn every life-support knot hands-on from a qualified climber or arborist, use rated rope and cord, check every knot before you load it, and test friction hitches low and slow. Rigging loads are heavier than they look: a falling piece hits much harder than it weighs.</div></div>
+<footer>HITCHED · THE STOOPID SHOW · NOTHING LEAVES THIS PAGE</footer>
+
+<div id="jobs" role="dialog" aria-label="Which knot for the job">
+  <div class="box">
+    <div class="hd"><b>WHAT ARE YOU DOING?</b><button class="x" id="jobsX" aria-label="Close">&times;</button></div>
+    <div id="jobList"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   tiny 3D rope engine: ropes are Catmull-Rom curves through 3D points,
+   drawn as depth-sorted segments; a limb is a cylinder that hides
+   whatever goes behind it.
+   ===================================================================== */
+const D2R=Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]);
+const norm=a=>mul(a,1/(len(a)||1));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* a frame wrapped around a host: A = axis, F = the face at theta 90, S = theta 0 */
+function Fr(O,A,F){ A=norm(A); F=norm(sub(F,mul(A,dot(F,A)))); return {O,A,F,S:cross(F,A)}; }
+function fp(fr,th,s,r){ th*=D2R; const c=Math.cos(th), n=Math.sin(th);
+  return [fr.O[0]+fr.A[0]*s+r*(fr.S[0]*c+fr.F[0]*n), fr.O[1]+fr.A[1]*s+r*(fr.S[1]*c+fr.F[1]*n), fr.O[2]+fr.A[2]*s+r*(fr.S[2]*c+fr.F[2]*n)]; }
+function rv(r,t){ if(typeof r==='number') return r; const k=t*(r.length-1), i=Math.min(r.length-2,Math.floor(k)); return r[i]+(r[i+1]-r[i])*(k-i); }
+
+class Path{
+  constructor(){ this.p=[]; this.m={}; }
+  add(...ps){ for(const q of ps){ const l=this.p[this.p.length-1]; if(!l||len(sub(l,q))>0.8) this.p.push(q); } return this; }
+  mark(id){ this.m[id]=this.p.length-1; return this; }
+  /* wind around a frame: theta = th0 - dir*w ; segs = [w0,w1,s0,s1,r,mark] */
+  wind(fr,th0,dir,segs){
+    for(const g of segs){ const [w0,w1,s0,s1,r,mk]=g, n=Math.max(2,Math.ceil(Math.abs(w1-w0)/15));
+      for(let k=0;k<=n;k++){ const t=k/n; this.add(fp(fr,th0-dir*(w0+(w1-w0)*t), s0+(s1-s0)*t, rv(r,t))); }
+      if(mk) this.mark(mk); }
+    return this; }
+}
+
+/* sample a path into a dense polyline */
+function sampleRope(path,closed){
+  const P=path.p, n=P.length, S=[], idx=[];
+  const g=i=> closed? P[(i+n)%n] : P[clamp(i,0,n-1)];
+  const last=closed? n : n-1;
+  for(let i=0;i<last;i++){
+    idx[i]=S.length;
+    const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    const steps=Math.max(1,Math.ceil(len(sub(p2,p1))/2.2));
+    for(let j=0;j<steps;j++){ const t=j/steps,t2=t*t,t3=t2*t;
+      S.push([0,1,2].map(k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3))); }
+  }
+  if(closed){ S.push(S[0].slice()); } else { idx[n-1]=S.length; S.push(P[n-1].slice()); }
+  const cum=[0]; for(let i=1;i<S.length;i++) cum.push(cum[i-1]+len(sub(S[i],S[i-1])));
+  const marks={}; for(const k in path.m) marks[k]=idx[path.m[k]];
+  return {S,cum,marks};
+}
+
+/* ======================= knot geometry ======================= */
+const RR=5.5, LR=34, r0=LR+RR, r1=LR+3*RR;
+const LIMB=Fr([0,0,0],[1,0,0],[0,0,1]);          // theta 0 = top, 90 = front
+const ROPE_GOLD={col:[255,178,61], fl:[110,52,0]};
+const ROPE_BLUE={col:[61,168,255], fl:[10,40,85]};
+const CORD_RED ={col:[255,61,90],  fl:[90,0,20]};
+const SLING_TEAL={col:[0,224,176], fl:[0,70,58]};
+
+function rope(path,opt){ const r=sampleRope(path,opt.closed); return Object.assign(r,{rr:RR,look:ROPE_GOLD,tip:false,fade:null},opt); }
+
+/* clove hitch pattern in a frame's local wind/axis coords (also used for two half hitches) */
+const cloveSegs=(ra,rb)=>[
+  [0,270,-6,-10,ra,'a1'],[270,360,-10,-12,ra,'a2'],
+  [360,435,-12,11,[ra,rb,rb,rb,ra],'x'],[435,450,11,12,ra],
+  [450,630,12,9,ra,'t2'],[630,720,9,6,ra],[720,795,6,6,ra,'tuck']];
+/* rolling hitch pattern: two riding turns over the incoming part, then a clove-style finish */
+const rollSegs=(ra,rb)=>[
+  [0,270,-6,-11,ra,'r1a'],[270,360,-11,-13,[ra,ra,rb],'r1'],
+  [360,720,-13,-24,[rb,ra,ra,ra,rb],'r2'],
+  [720,795,-24,11,[rb,rb,rb,rb,ra],'x'],[795,810,11,12,ra],
+  [810,990,12,9,ra,'t2'],[990,1080,9,6,ra],[1080,1155,6,6,ra,'tuck']];
+
+function buildClove(){
+  const P=new Path();
+  P.add([-6,-330,r0],[-6,-200,r0]).mark('lblS').add([-6,-90,r0],[-6,-25,r0]).mark('sp');
+  P.wind(LIMB,90,1,cloveSegs(r0,r1));
+  P.add(fp(LIMB,4,7,r0+5),fp(LIMB,-6,9,r0+20),fp(LIMB,-12,11,r0+40)).mark('end');
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
+function buildRoundTurn(){
+  const P=new Path();
+  P.add([-6,-330,r0],[-6,-230,r0]).mark('lblS').add([-6,-140,r0],[-6,-40,r0],[-6,-14,r0]).mark('sp');
+  P.wind(LIMB,90,1,[[0,270,-6,3.4,r0,'over'],[270,630,3.4,16,r0,'rt']]);
+  P.add([16,-47,14],[10,-53,32]);
+  const H=Fr([-6,-62,r0],[0,-1,0],[0,0,1]);
+  P.wind(H,90,-1,cloveSegs(11,22));
+  P.add(fp(H,895,12,17),fp(H,900,28,21),fp(H,900,58,21)).mark('end');
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
+/* timber hitch body, assuming the standing part arrives along theta 40 */
+function timberBody(P){
+  P.add(fp(LIMB,40,70,r0),fp(LIMB,40,57,r0),fp(LIMB,40,51,r1),fp(LIMB,40,43,r1),fp(LIMB,40,36,r0+3),fp(LIMB,40,31,r0)).mark('sp');
+  P.wind(LIMB,40,1,[[0,220,30,22.6,r0,'around'],[220,310,22.6,20,[r0,r0+3,r0+3,r0+3,r0+3,r0],'T'],[310,340,20,26,r0,'up']]);
+  P.add(fp(LIMB,50,36,r0),fp(LIMB,40,42,r0-0.5),fp(LIMB,24,46,r0),fp(LIMB,28,51,r0+5),fp(LIMB,42,47,r1+9),fp(LIMB,60,40,r0+5),fp(LIMB,78,30,r0+1)).mark('loop');
+  P.add(fp(LIMB,93,23,r0+7));
+  for(let a=0;a<=1080;a+=30){
+    const th=100+68*(a/1080), sT=20+(th-90)/90*2.6, c=fp(LIMB,th,sT,r0+3);
+    const n=[0,Math.cos(th*D2R),Math.sin(th*D2R)], al=a*D2R;
+    P.add(add(add(c,mul(n,6.5*Math.cos(al))),[11*Math.sin(al),0,0]));
+    if(a===360) P.mark('tw1'); if(a===720) P.mark('tw2');
+  }
+  P.add(fp(LIMB,176,21,r0+3),fp(LIMB,186,19,r0)).mark('end');
+}
+function buildTimber(){
+  const P=new Path();
+  P.add([330,130,90],[210,80,62]).mark('lblS').add([120,40,42]);
+  timberBody(P);
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+function buildKillick(withHalf){
+  const P=new Path();
+  P.add([520,140,90],[430,80,70]).mark('lblS').add(fp(LIMB,40,330,r0+2),fp(LIMB,40,250,r0));
+  if(withHalf){
+    P.add(fp(LIMB,40,170,r0)).mark('hh0').add(fp(LIMB,40,140,r0+1),fp(LIMB,40,134,r1),fp(LIMB,40,124,r1),fp(LIMB,40,118,r1-1));
+    P.wind(LIMB,40,1,[[0,310,116,128,[r1,r0,r0,r0,r0,r0,r0]],[310,360,128,128,r0]]);
+    P.add(fp(LIMB,28,124,r0),fp(LIMB,32,112,r0),fp(LIMB,40,100,r0)).mark('hh1');
+  } else { P.add(fp(LIMB,40,160,r0)); }
+  P.add(fp(LIMB,40,84,r0));
+  timberBody(P);
+  return {limb:{c:[160,0,0],R:LR,L:760}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
+function buildRolling(){
+  const P=new Path();
+  P.add([-330,-80,90],[-200,-30,62]).mark('lblS').add(fp(LIMB,90,-90,r0+3),fp(LIMB,90,-40,r0),fp(LIMB,90,-16,r0),fp(LIMB,88,-8,r0)).mark('sp');
+  P.wind(LIMB,90,1,rollSegs(r0,r1));
+  P.add(fp(LIMB,4,7,r0+5),fp(LIMB,-6,9,r0+20),fp(LIMB,-12,11,r0+40)).mark('end');
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
+function buildTautLine(){
+  const RL=16, rl0=RL+RR, LT=Fr([0,170,0],[1,0,0],[0,0,1]);
+  const Pt=[-10,170,-rl0], Pb=[-10,-330,0];
+  const up=norm(sub(Pt,Pb)), t0=(0-Pb[1])/up[1], O=add(Pb,mul(up,t0));
+  const H=Fr(O,mul(up,-1),[0,0,1]);
+  const P=new Path();
+  P.add(Pb,add(Pb,mul(up,90))).mark('lblS').add(add(Pb,mul(up,250)),add(Pb,mul(up,420))).mark('sp');
+  P.add(fp(LT,-90,-10,rl0)).mark('host');
+  P.wind(LT,-90,-1,[[0,180,-10,10,rl0]]);
+  P.add(add(fp(LT,90,10,rl0),[0,-22,0]),[4,100,15],fp(H,90,-75,11),fp(H,90,-40,11),fp(H,90,-16,11),fp(H,88,-8,11)).mark('leg');
+  P.wind(H,90,1,rollSegs(11,22));
+  P.add(fp(H,-1070,14,15),fp(H,-1075,32,17),fp(H,-1075,70,17)).mark('end');
+  return {limb:{c:[0,170,0],R:RL,L:360}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
+/* girth hitch / Prusik: a closed loop wrapped n times around a host */
+function girthPath(fr,n,rs,ra,rl,rb,legDir,legLen){
+  const d=2*rs+1, w=rs+0.6, sTop=d/2+(n-1)*d;
+  const T=add(add(fr.O,mul(fr.F,rl+4)),mul(legDir,legLen));
+  const mid=side=>add(add(add(fr.O,mul(fr.F,rl+7)),mul(legDir,legLen*0.45)),mul(fr.A,side*w));
+  const P=new Path();
+  P.add(T).mark('tip').add(add(add(T,mul(fr.A,-w)),mul(legDir,-8)),mid(-1),fp(fr,90,-w,rl));
+  P.wind(fr,90-360*n,-1,[[0,360*n,-d/2,-sTop,ra]]);
+  P.add(fp(fr,90,-sTop-d*0.6,rb),fp(fr,90,0,rb+1),fp(fr,90,sTop+d*0.6,rb));
+  P.wind(fr,90+360*n,1,[[0,360*n,sTop,d/2,ra]]);
+  P.add(fp(fr,90,w,rl),mid(1),add(add(T,mul(fr.A,w)),mul(legDir,-8)));
+  return P;
+}
+function buildGirth(pose){
+  const rs=4.5, ra=LR+rs;
+  let P;
+  if(pose===0){
+    P=new Path();
+    P.add([0,-128,ra+2],[-6,-70,ra],[-6,-18,ra]).mark('tip');
+    P.wind(LIMB,90,1,[[0,180,-6,-6,ra]]);
+    P.add([-6,-30,-ra],[-2,-110,-ra-2],[2,-110,-ra-2],[6,-30,-ra]);
+    P.wind(LIMB,-90,-1,[[0,180,6,6,ra]]);
+    P.add([6,-18,ra],[6,-70,ra]);
+  } else {
+    const G=Fr([0,0,0],[1,0,0],[0,-0.94,0.34]);
+    P=girthPath(G,1,rs,ra,ra+1.6*rs,ra+3.2*rs,[0,-1,0],105);
+  }
+  return {limb:{c:[0,0,0],R:LR,L:640}, ropes:[rope(P,{closed:true,rr:rs,look:SLING_TEAL})]};
+}
+
+function buildPrusik(n){
+  const hr=6.5, rs=3.8, ra=hr+rs;
+  const host=new Path(); host.add([0,340,0],[0,120,0]).mark('lbl').add([0,-120,0],[0,-340,0]);
+  let P;
+  if(n===0){
+    P=new Path();
+    for(let k=0;k<24;k++){ const a=k/24*Math.PI*2; P.add([-30+44*Math.cos(a),12*Math.sin(a),-15+3*Math.sin(a)]); }
+    P.mark('tip');
+  } else {
+    const Hp=Fr([0,0,0],[0,1,0],[0,0,1]);
+    P=girthPath(Hp,n,rs,ra,ra+1.6*rs,ra+3.2*rs,[0,-1,0],112);
+  }
+  return {limb:null, ropes:[rope(P,{closed:true,rr:rs,look:CORD_RED}), rope(host,{rr:hr,look:ROPE_BLUE,fade:'both'})]};
+}
+
+function buildBlakes(){
+  const H=Fr([0,0,0],[0,1,0],[0,0,1]);       // theta 90 = front, 0 = left, 180 = right
+  const host=new Path(); host.add([0,340,0],[0,190,0]).mark('lbl').add([0,-120,0],[0,-340,0]);
+  const P=new Path();
+  P.add([80,-330,34],[52,-200,26]).mark('lblW').add(fp(H,152,-70,24),fp(H,140,-44,19)).mark('sp');
+  P.wind(H,130,-1,[[0,360,-30,-18,17,'w1'],[360,720,-18,-6,17,'w2'],[720,760,-6,-4.8,[17,11]],[760,1440,-4.8,18,11,'w4']]);
+  P.add(fp(H,150,25,16),fp(H,166,12,22),fp(H,172,-8,25),fp(H,178,-28,27),fp(H,184,-44,17)).mark('down');
+  P.add(fp(H,228,-51,12.5),fp(H,270,-46,11.5)).mark('behind');
+  P.add(fp(H,276,-34,11.5),fp(H,282,-20,11.5),fp(H,288,-10,12),fp(H,298,-7,20),fp(H,308,-14,27)).mark('tuck');
+  P.add(fp(H,316,-42,30),fp(H,320,-66,30));
+  // stopper: an overhand (trefoil) in the tail
+  const C=fp(H,320,-92,30), sc=6.2;
+  for(let k=0;k<=22;k++){ const t=0.6+(2*Math.PI-1.2)*k/22;
+    const kx=Math.sin(t)+2*Math.sin(2*t), ky=Math.cos(t)-2*Math.cos(2*t), kz=-Math.sin(3*t);
+    P.add(add(C,[-ky*sc,kx*sc,kz*sc])); }
+  P.mark('stop').add(add(C,[0,-30,4]),add(C,[2,-58,6])).mark('end');
+  return {limb:null, ropes:[rope(P,{tip:true,fade:'start'}), rope(host,{fade:'both'})]};
+}
+
+/* ======================= knot deck ======================= */
+const CATS={ 'TIE-OFF':'#FFD23D', 'RIGGING':'#FF3DA8', 'ADJUST':'#3DA8FF', 'FRICTION':'#00FFC6' };
+const KNOTS=[
+{ id:'clove', name:'CLOVE HITCH', aka:'two turns, one X', cat:'TIE-OFF',
+  blurb:'The quick hitch. Two turns around the limb and the end tucked under the crossing. Fast to tie and adjust, but it can slip or roll when the load shifts, so back it up when it matters.',
+  build:()=>[buildClove()], view:{c:[0,-6,0],span:190,yaw:0.3,pitch:0.32},
+  labels:[[0,'lblS','STANDING PART → LOAD']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> runs down to the load. The taped end is your <em>working end</em>.'},
+   {upto:'a2',t:'Over and around',d:'Take the working end over the limb, down the back, under, and up the front, just to one side of the standing part.'},
+   {upto:'x',t:'Cross over',d:'Lay it diagonally <em>over</em> the standing part. That diagonal is the X.'},
+   {upto:'t2',t:'Around again',d:'Go around the limb a second time, on the far side of the X.'},
+   {upto:'tuck',t:'Tuck under the X',d:'Come up the front and tuck the end <em>under</em> the X, so it comes out between the two turns.'},
+   {upto:'end',t:'Set it',d:'Pull both ends. The ends leave <em>in opposite directions</em> under the X. If they leave the same way, you tied a cow hitch.'}],
+  use:['Tying a line off to a limb, post, or stub for a quick, temporary hold','A tag line or control line where you\'ll want to adjust it','On a carabiner, clipped in the bight, for an adjustable positioning hitch (with training)','As the start of lashings and as the base for two half hitches'],
+  tips:['Can be tied in the bight and dropped over a stub or the end of a pole, no end needed','Snug it and back it up with two half hitches around the standing part, or a stopper, when the load matters','Easy to adjust before it\'s loaded: feed rope through the turns','Seen from the back: two neat parallel turns. From the front: the X'],
+  watch:['Rolls and loosens if the object turns, or the pull comes from changing directions','Can slip on smooth, small-diameter, or very slick surfaces','Not a stand-alone tie-off for a lowering line or anything life support','Jams hard after a heavy load and can be a pain to untie'],
+  stats:{hold:2,tie:5,untie:4,adjust:4} },
+
+{ id:'rt2hh', name:'ROUND TURN & TWO HALF HITCHES', aka:'the tie-off that unties', cat:'TIE-OFF',
+  blurb:'A round turn takes the load while you finish, then two half hitches lock it on the standing part. Holds a loaded line and still unties after.',
+  build:()=>[buildRoundTurn()], view:{c:[4,-34,0],span:210,yaw:0.36,pitch:0.24},
+  labels:[[0,'lblS','STANDING PART → LOAD']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> hangs to the load. Work with the taped <em>end</em>.'},
+   {upto:'over',t:'Over the limb',d:'Take the end over the limb and around the back.'},
+   {upto:'rt',t:'Round turn',d:'Go around <em>a second time</em>. That full wrap is the round turn: its friction holds the load while you tie off.'},
+   {upto:'a2',t:'Around the standing part',d:'Bring the end down and around the standing part.'},
+   {upto:'x',t:'Cross over itself',d:'Cross over its own part, heading down. That\'s the first half hitch forming.'},
+   {upto:'tuck',t:'Second half hitch',d:'Go around again <em>in the same direction</em> and tuck under the crossing. Same direction = a clove hitch on the standing part.'},
+   {upto:'end',t:'Snug it up',d:'Slide the hitches up snug to the round turn and leave a tail of a few inches.'}],
+  use:['Tying off a line to a limb, trunk, or anchor that\'s already under load','Securing a rope you\'ll want to untie later, even after a hard pull','Tying off a hauled load or a tag line at the base'],
+  tips:['Hold tension on the round turn: it will hold most of the load while you tie the hitches','Both half hitches the same way round. Opposite directions make a cow hitch that slides','On slick synthetic rope, add a third half hitch','To release under load: undo the half hitches, the round turn lets you ease it out'],
+  watch:['One wrap is not a round turn. Fewer wraps = more load on the hitches','Not a substitute for a proper rigging anchor or a lowering device','Half hitches can shake loose on a line that\'s repeatedly slacked; check it'],
+  stats:{hold:4,tie:4,untie:5,adjust:2} },
+
+{ id:'timber', name:'TIMBER HITCH', aka:'the log grabber', cat:'RIGGING',
+  blurb:'A loop around the piece with the end twisted around itself. It chokes down tighter the harder you pull, then falls apart the moment the load comes off.',
+  build:()=>[buildTimber()], view:{c:[30,0,0],span:180,yaw:-0.35,pitch:0.08},
+  labels:[[0,'lblS','STANDING PART (PULL)']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> goes to whoever is pulling or lowering.'},
+   {upto:'around',t:'Around the piece',d:'Pass the end around the log or limb.'},
+   {upto:'up',t:'Up the front',d:'Bring it back up toward the standing part.'},
+   {upto:'loop',t:'Around the standing part',d:'Take the end around the standing part: under it, then back over. Now you have a loop around the wood.'},
+   {upto:'tw1',t:'Twist it',d:'Twist the end around <em>its own loop</em>, going with the lay, tucked against the wood.'},
+   {upto:'end',t:'Three or more twists',d:'At least <em>three</em> twists, more for slick or stiff rope. Pull the standing part: the loop chokes down and pins the twists.'}],
+  use:['Hauling a limb or log up, or lowering it, on a rope','Attaching a line to a log for skidding or dragging brush','The first half of a killick hitch for long pieces'],
+  tips:['Twist with the lay of the rope so the tucks bed down instead of springing open','Snug the loop against the wood before you load it','For a long piece, add a half hitch near the end you\'re pulling (killick hitch) so it tows straight','Releases itself when slack: great for retrieving the rope, terrible if the load might go slack mid-lift'],
+  watch:['Too few twists or a short tail and it can pull through','Falls off when the line goes slack, so a piece that bounces or lands can shed it','Not for life support. Not a substitute for rigging slings and blocks on big wood','Keep fingers clear of the loop when it chokes down'],
+  stats:{hold:3,tie:4,untie:5,adjust:2} },
+
+{ id:'killick', name:'KILLICK HITCH', aka:'timber hitch + half hitch', cat:'RIGGING',
+  blurb:'A timber hitch at the far end of the piece and a half hitch near the end you pull. The half hitch steers, the timber hitch grips. Long wood tows straight.',
+  build:()=>[buildKillick(false),buildKillick(true)], view:{c:[110,0,0],span:330,yaw:-0.3,pitch:0.16},
+  labels:[[0,'lblS','PULL THIS WAY']],
+  steps:[
+   {pose:0,t:'Timber hitch first',d:'Tie a timber hitch toward the <em>far end</em> of the piece.',hl:['sp','end']},
+   {pose:1,t:'Add a half hitch',d:'Lay the standing part along the wood toward the end you\'ll pull, and throw a <em>half hitch</em> around it near that end.',hl:['hh0','hh1']},
+   {pose:1,t:'Pull it straight',d:'The half hitch keeps the piece lined up with the pull, so it tows or hauls end-first instead of swinging or rolling.'}],
+  use:['Hauling or dragging long limbs, poles, and logs end-first','Lifting a long piece so it rides vertical, butt-first, on a haul line','Skidding a log without it slewing sideways'],
+  tips:['Half hitch near the leading end; timber hitch toward the trailing end','The half hitch takes no grip on its own, it just steers. The timber hitch still has to be good','Dress the half hitch tight to the wood so it doesn\'t walk'],
+  watch:['Same limits as the timber hitch: it can shed the load if it goes slack','Plan where the piece swings before you lift. Rigging forces are big'],
+  stats:{hold:4,tie:3,untie:5,adjust:2} },
+
+{ id:'girth', name:'GIRTH HITCH', aka:'cow hitch · lark\'s head (sling)', cat:'RIGGING',
+  blurb:'One end of a sling around the limb and through the other end. The fastest way to put a sling on a trunk or branch, at the cost of some of the sling\'s strength.',
+  build:()=>[buildGirth(0),buildGirth(1)], view:{c:[0,-40,0],span:220,yaw:0.42,pitch:-0.22},
+  labels:[[0,'tip','CLIP HERE']],
+  steps:[
+   {pose:0,t:'Drape the sling',d:'Hang the sling over the limb with one end in front and one behind.'},
+   {pose:1,t:'Through itself',d:'Reach under, pass one end through the other, and pull it down. That\'s the girth hitch.'},
+   {pose:1,t:'Snug and clip',d:'Snug it to the wood before loading and clip the hanging bight. Keep the choke wide, not cinched against the carabiner.'}],
+  use:['Putting a sling or loopie on a limb or trunk as an anchor point','Attaching a rigging block or ring to a stem','Hanging gear or a rope bag in the tree'],
+  tips:['Snug it to the wood so it can\'t slide around the stem when loaded','Choking costs a sling strength. Check the sling\'s choker rating, not just the straight-pull number','A basket hitch (sling around, both ends clipped) keeps the full rating when you can use one'],
+  watch:['Don\'t girth hitch two slings together where it can saw on itself, and keep Dyneema slings away from friction heat','Big side loads can roll it around a small stem','A worn or cut sling is scrap. Inspect before every use'],
+  stats:{hold:3,tie:5,untie:4,adjust:2} },
+
+{ id:'rolling', name:'ROLLING HITCH', aka:'the side-pull clove', cat:'ADJUST',
+  blurb:'A clove hitch with an extra riding turn. It grips when pulled along the limb or rope toward the double turns, where a clove hitch would slide.',
+  build:()=>[buildRolling()], view:{c:[-10,4,0],span:180,yaw:0.36,pitch:0.32},
+  labels:[[0,'lblS','← PULL THIS WAY']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The pull will come <em>along</em> the limb, from the left here.'},
+   {upto:'r1',t:'First riding turn',d:'Wrap the end around, crossing <em>over</em> the standing part.'},
+   {upto:'r2',t:'Second riding turn',d:'Wrap again, crossing over it a second time, <em>toward the pull</em>. These two turns do the gripping.'},
+   {upto:'x',t:'Cross back',d:'Bring the end back across over the standing part to the other side.'},
+   {upto:'tuck',t:'Finish like a clove',d:'One more turn on the far side, then tuck under the crossing.'},
+   {upto:'end',t:'Load toward the turns',d:'Pull toward the side with the two turns. Pulled the other way it slides.'}],
+  use:['Pulling along a limb or pole, like a tag line tied to the side of a piece','Grabbing another rope to take the strain off it (to free a jammed line or knot)','Tensioning a line where a clove hitch would slip'],
+  tips:['Riding turns go on the side the load pulls toward','On a slick or thin object add another riding turn','Tied around another rope it\'s an emergency rope grab: snug it, test it'],
+  watch:['Pull from the wrong side and it slides','Not a climbing friction hitch','Check it again after the load changes direction'],
+  stats:{hold:3,tie:3,untie:4,adjust:4} },
+
+{ id:'taut', name:'TAUT-LINE HITCH', aka:'the adjustable loop', cat:'ADJUST',
+  blurb:'A rolling hitch tied around your own standing part. Slide it to tighten the line, and it holds under load. The old-school adjustable loop.',
+  build:()=>[buildTautLine()], view:{c:[0,50,0],span:330,yaw:0.36,pitch:0.18},
+  labels:[[0,'lblS','STANDING PART → STAKE / LOAD']],
+  steps:[
+   {upto:'host',t:'Start',d:'The <em>standing part</em> runs from the stake or load up to the anchor.'},
+   {upto:'leg',t:'Around the anchor',d:'Take the end around the limb or anchor and back down beside the standing part.'},
+   {upto:'r1',t:'Wrap inside the loop',d:'Wrap the end around the standing part, working back <em>up toward the anchor</em> (inside the loop).'},
+   {upto:'r2',t:'Second wrap',d:'A second wrap, still working up inside the loop.'},
+   {upto:'x',t:'Cross down',d:'Bring the end back down across over the wraps and the standing part.'},
+   {upto:'tuck',t:'Outside the loop',d:'One turn <em>outside</em> the loop and tuck under the crossing.'},
+   {upto:'end',t:'Slide to tighten',d:'Slide the hitch up to tension the line. Loaded, it holds. Slacked, it slides.'}],
+  use:['Tensioning a temporary guy line or a line holding a limb back','Tarp and tent lines on the job site','Snugging a line you\'ll want to re-tension later'],
+  tips:['Two wraps inside the loop, one outside','Add a third inside wrap on slick rope','Slide the knot, not the rope, to adjust'],
+  watch:['Not for climbing. Use a rated friction hitch system','Can creep on slick or stiff rope under steady load','Check tension again after the line warms up or gets wet'],
+  stats:{hold:3,tie:3,untie:4,adjust:5} },
+
+{ id:'prusik', name:'PRUSIK', aka:'the classic rope grab', cat:'FRICTION', life:true,
+  blurb:'A loop of smaller cord girth-hitched around a rope three times. Grips both directions under load, slides when you push the hitch by hand.',
+  build:()=>[buildPrusik(0),buildPrusik(1),buildPrusik(2),buildPrusik(3)], view:{c:[0,-30,0],span:190,yaw:0.38,pitch:0.2},
+  labels:[[1,'lbl','MAIN LINE'],[0,'tip','CLIP HERE']],
+  steps:[
+   {pose:0,t:'Loop behind the rope',d:'Hold the cord loop behind the main line, with the loop\'s knot off to the side, not in the wraps.'},
+   {pose:1,t:'Around and through',d:'Pass the loop around the rope and through itself. One wrap = a girth hitch.'},
+   {pose:2,t:'Again, inside the first',d:'Go around and through again, keeping the new wraps <em>inside</em> the first ones.'},
+   {pose:3,t:'Third wrap',d:'Three wraps is standard. Add one for wet, icy, or slick rope, or a cord close to the rope\'s size.'},
+   {pose:3,t:'Dress it',d:'Wraps parallel and snug, <em>no crossovers</em>, bridge lying flat. Pull the legs down to set it.'},
+   {pose:3,t:'Test it',d:'Load it before you trust it. To move it, push the hitch body itself, not the legs.'}],
+  use:['A backup or progress capture on a lowering or hauling line','A rope grab for a mechanical advantage pull','Ascending a fixed line (trained climbers, rated gear)'],
+  tips:['Cord about 60 to 80% of the rope\'s diameter, e.g. 8 mm on 11 to 13 mm rope','Too thin grabs hard and can be hard to release, too fat slips','Grips both directions, which is why it\'s a good backup','Keep the loop\'s knot (double fisherman\'s) out of the wraps'],
+  watch:['Fast slipping can glaze or melt the cord. Don\'t shock-load it','Wet, icy, or muddy rope cuts grip: add wraps and test','Crossed wraps lose a lot of grip','Use rated accessory cord, retire cord that\'s stiff, glazed, or fuzzy'],
+  stats:{hold:4,tie:4,untie:4,adjust:3} },
+
+{ id:'blakes', name:'BLAKE\'S HITCH', aka:'the climber\'s friction hitch (4/2)', cat:'FRICTION', life:true,
+  blurb:'A friction hitch tied with the rope\'s own tail around the standing line. Four wraps, tail behind and up through the bottom two, stopper in the tail.',
+  build:()=>[buildBlakes()], view:{c:[0,-30,0],span:250,yaw:0.48,pitch:0.14},
+  labels:[[1,'lbl','STANDING LINE → ANCHOR'],[0,'lblW','FROM YOUR SADDLE']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The tail comes up from your saddle. The hitch goes around the <em>standing line</em>, the leg that runs to the anchor.'},
+   {upto:'w1',t:'First wrap',d:'Wrap the tail around the standing line, working <em>upward</em>.'},
+   {upto:'w4',t:'Four wraps',d:'Four wraps total, neat and side by side, no crossovers.'},
+   {upto:'down',t:'Bring it down',d:'Bring the tail back down alongside the outside of the wraps.'},
+   {upto:'behind',t:'BEHIND the line',d:'Pass the tail <em>behind</em> the standing line. Passing it in front makes the "Suislide" mis-tie, which fails.'},
+   {upto:'tuck',t:'Up through two',d:'Tuck it up through the <em>bottom two</em> wraps, between wraps and rope, so it comes out in the middle of the coil.'},
+   {upto:'end',t:'Stopper and check',d:'Tie a stopper (figure 8 or double overhand) in a long tail. Dress, set, and test it close to the ground before you climb on it.'}],
+  use:['Doubled-rope (DdRT) tree climbing: the climber\'s hitch on their own line','Where you want a friction hitch with no separate cord or eye-to-eye'],
+  tips:['4/2 is standard: four wraps, tail up through the bottom two','Slick rope: add a wrap and keep the tail through two (5/2). Stiff rope: 5/3','Strain only from below the hitch. Tend it with a slack tender or by hand','Leave the tail long: the stopper and the tail are part of the system'],
+  watch:['Tail in front of the standing line instead of behind = "Suislide." It looks right and it isn\'t','No stopper, no climb','Can lock up hard after a heavy load and be hard to release','Don\'t grab the hitch itself to descend uncontrolled. Learn it with an instructor'],
+  stats:{hold:4,tie:2,untie:2,adjust:4} }
+];
+
+const JOBS=[
+ ['Tie a rope to a limb, quick and temporary','clove'],
+ ['Tie off a line that\'s already loaded (and untie it later)','rt2hh'],
+ ['Haul up or lower a limb or log','timber'],
+ ['Drag or haul a long pole so it tows straight','killick'],
+ ['Put a sling on a trunk or limb for an anchor','girth'],
+ ['Pull along a limb, or grab another rope to free it','rolling'],
+ ['Tension a guy line or a line holding a limb back','taut'],
+ ['Rope grab: backup, progress capture, mechanical advantage','prusik'],
+ ['Climb doubled rope with the hitch on your own line','blakes']
+];
+
+/* ======================= render ======================= */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){ const r=cv.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+  W=r.width; H=r.height; cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); dirty=true; }
+
+const view={yaw:0,pitch:0,ty:0,tp:0};
+let K=null, poses=[], stepI=0, dirty=true;
+const anim={pose:0,fromPose:-1,fade:1,end:0,endFrom:0,endTo:0,t0:0,dur:1};
+
+function rot(p,c){ const x=p[0]-c[0], y=p[1]-c[1], z=p[2]-c[2];
+  const cy=Math.cos(view.yaw), sy=Math.sin(view.yaw), cp=Math.cos(view.pitch), sp=Math.sin(view.pitch);
+  const x1=x*cy+z*sy, z1=-x*sy+z*cy;
+  return [x1, y*cp-z1*sp, y*sp+z1*cp]; }
+
+const colCache={};
+function shade(rgb,f){ const k=rgb.join()+'|'+Math.round(f*20);
+  return colCache[k]||(colCache[k]='rgb('+rgb.map(v=>Math.round(v*Math.round(f*20)/20)).join(',')+')'); }
+
+function limbGeo(limb,c,sc,ox,oy){
+  const A=rot(add(limb.c,[1,0,0]),c), O=rot(limb.c,c), a=norm(sub(A,O));
+  return {O,a,R:limb.R,L:limb.L};
+}
+function occluded(g,p){
+  const dx=p[0]-g.O[0], dy=p[1]-g.O[1], a=g.a, cc=dx*a[0]+dy*a[1];
+  const A=1-a[2]*a[2]; if(A<1e-4) return (dx*dx+dy*dy<g.R*g.R) && p[2]<g.O[2];
+  const B=-2*cc*a[2], C=dx*dx+dy*dy-cc*cc-g.R*g.R, disc=B*B-4*A*C;
+  if(disc<0) return false;
+  const u=(-B+Math.sqrt(disc))/(2*A);
+  if(Math.abs(cc+u*a[2])>g.L/2) return false;
+  return (p[2]-g.O[2]) < u-0.5;
+}
+function drawLimb(g,sc,ox,oy){
+  const sx=p=>ox+p[0]*sc, sy=p=>oy-p[1]*sc;
+  const h=g.L/2, p0=sub(g.O,mul(g.a,h)), p1=add(g.O,mul(g.a,h));
+  let dx=sx(p1)-sx(p0), dy=sy(p1)-sy(p0), dl=Math.hypot(dx,dy);
+  let nx=-dy/dl, ny=dx/dl; if(!(dl>1e-3)){nx=1;ny=0;}
+  if(ny>0){nx=-nx;ny=-ny;}
+  const R=g.R*sc, ang=Math.atan2(ny,nx), ry=Math.max(0.5,R*Math.abs(g.a[2]));
+  const near=g.a[2]>0?p1:p0, far=g.a[2]>0?p0:p1;
+  ctx.fillStyle='#3a2616';
+  ctx.beginPath(); ctx.ellipse(sx(far),sy(far),R,ry,ang,0,Math.PI*2); ctx.fill();
+  const mx=(sx(p0)+sx(p1))/2, my=(sy(p0)+sy(p1))/2;
+  const gr=ctx.createLinearGradient(mx+nx*R,my+ny*R,mx-nx*R,my-ny*R);
+  gr.addColorStop(0,'#9b7650'); gr.addColorStop(.22,'#7a5636'); gr.addColorStop(.6,'#4a3220'); gr.addColorStop(1,'#1e140b');
+  ctx.fillStyle=gr; ctx.beginPath();
+  ctx.moveTo(sx(p0)+nx*R,sy(p0)+ny*R); ctx.lineTo(sx(p1)+nx*R,sy(p1)+ny*R);
+  ctx.lineTo(sx(p1)-nx*R,sy(p1)-ny*R); ctx.lineTo(sx(p0)-nx*R,sy(p0)-ny*R); ctx.closePath(); ctx.fill();
+  ctx.lineWidth=1; ctx.lineCap='round';
+  for(let k=0;k<9;k++){ const o=(-0.85+k*0.21+0.05*Math.sin(k*7.3))*R;
+    ctx.strokeStyle=`rgba(${k%2?'20,12,5':'150,115,80'},${0.22+0.1*(k%3)})`;
+    ctx.setLineDash([18+k*7,6+k*3]); ctx.lineDashOffset=k*13;
+    ctx.beginPath(); ctx.moveTo(sx(p0)+nx*o,sy(p0)+ny*o); ctx.lineTo(sx(p1)+nx*o,sy(p1)+ny*o); ctx.stroke(); }
+  ctx.setLineDash([]);
+  if(Math.abs(g.a[2])>0.02){
+    ctx.fillStyle='#d6ae78'; ctx.beginPath(); ctx.ellipse(sx(near),sy(near),R,ry,ang,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(120,80,40,.55)';
+    for(let k=1;k<5;k++){ ctx.beginPath(); ctx.ellipse(sx(near),sy(near),R*k/5,ry*k/5,ang,0,Math.PI*2); ctx.stroke(); }
+    ctx.strokeStyle='#3a2616'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(sx(near),sy(near),R,ry,ang,0,Math.PI*2); ctx.stroke();
+  }
+}
+
+function frameParams(){
+  const v=K.view, sc=Math.min(W,H)/v.span;
+  return {c:v.c, sc, ox:W/2, oy:H/2};
+}
+
+function drawScene(pose,alpha,endIdx,hl,ghostTo){
+  const {c,sc,ox,oy}=frameParams();
+  const g=pose.limb? limbGeo(pose.limb,c) : null;
+  const back=[], front=[];
+  pose.ropes.forEach((r,ri)=>{
+    const end=ri===0 ? Math.min(endIdx,r.S.length-1) : r.S.length-1;
+    const n=Math.floor(end), fr=end-n;
+    const pts=[]; for(let i=0;i<=n;i++) pts.push(rot(r.S[i],c));
+    if(fr>0.01 && n+1<r.S.length){ const a=r.S[n], b=r.S[n+1]; pts.push(rot(add(a,mul(sub(b,a),fr)),c)); }
+    r._pts=pts;
+    const total=r.cum[Math.min(r.cum.length-1,Math.ceil(end))];
+    for(let i=0;i<pts.length-1;i++){
+      const p=pts[i], q=pts[i+1], m=[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
+      const s=r.cum[Math.min(i,r.cum.length-1)];
+      let a=1;
+      if(r.fade==='start'||r.fade==='both') a=Math.min(a,clamp(s/120,0,1));
+      if(r.fade==='both') a=Math.min(a,clamp((r.cum[r.cum.length-1]-s)/120,0,1));
+      const seg={r,i,p,q,z:m[2],s,a,tape:r.tip && (total-s)<9,
+        glow: ri===0 && hl && i>=hl[0] && i<hl[1]};
+      (g && occluded(g,m) ? back : front).push(seg);
+    }
+  });
+  back.sort((a,b)=>a.z-b.z); front.sort((a,b)=>a.z-b.z);
+  ctx.save(); ctx.globalAlpha=alpha;
+  for(const s of back) drawSeg(s,sc,ox,oy,alpha);
+  if(g){ ctx.globalAlpha=alpha; drawLimb(g,sc,ox,oy); }
+  for(const s of front) drawSeg(s,sc,ox,oy,alpha);
+  ctx.restore();
+  // ghost of the next move
+  if(ghostTo>endIdx+1){
+    const r=pose.ropes[0]; ctx.save(); ctx.globalAlpha=alpha*0.55;
+    ctx.strokeStyle='#00FFC6'; ctx.lineWidth=1.6; ctx.setLineDash([5,6]); ctx.lineDashOffset=-performance.now()/40;
+    ctx.beginPath();
+    for(let i=Math.floor(endIdx);i<=Math.min(ghostTo,r.S.length-1);i++){ const p=rot(r.S[i],c); const X=ox+p[0]*sc, Y=oy-p[1]*sc; i===Math.floor(endIdx)?ctx.moveTo(X,Y):ctx.lineTo(X,Y); }
+    ctx.stroke(); ctx.restore();
+  }
+  return {sc,ox,oy};
+}
+
+function drawSeg(s,sc,ox,oy,alpha){
+  const r=s.r, w=Math.max(2,r.rr*2*sc), P=r._pts, i=s.i;
+  const X=p=>ox+p[0]*sc, Y=p=>oy-p[1]*sc;
+  const x1=X(s.p), y1=Y(s.p), x2=X(s.q), y2=Y(s.q);
+  const pp=P[i-1], qq=P[i+2];
+  const mx0=pp? (X(pp)+x1)/2 : x1, my0=pp? (Y(pp)+y1)/2 : y1;
+  const mx1=qq? (X(qq)+x2)/2 : x2, my1=qq? (Y(qq)+y2)/2 : y2;
+  const f=0.5+0.5*clamp((s.z+70)/140,0,1);
+  ctx.globalAlpha=alpha*s.a;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  // casing
+  ctx.strokeStyle= s.glow ? 'rgba(0,255,198,'+(0.65+0.35*Math.sin(performance.now()/180))+')' : '#050308';
+  ctx.lineWidth=w+(s.glow?4:2.4);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  // body, reaching halfway into both neighbours so seams vanish
+  const base=s.tape? [255,61,168] : r.look.col;
+  ctx.strokeStyle=shade(base,f); ctx.lineWidth=w;
+  ctx.beginPath(); ctx.moveTo(mx0,my0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(mx1,my1); ctx.stroke();
+  ctx.lineCap='butt';
+  // flecks (braid texture)
+  if(!s.tape && w>5){
+    ctx.globalAlpha=alpha*s.a*0.5;
+    ctx.strokeStyle=shade(r.look.fl,Math.min(1,f+0.2)); ctx.lineWidth=w*0.42;
+    ctx.setLineDash([1.1*sc,4.4*sc]); ctx.lineDashOffset=-s.s*sc;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha=alpha*s.a;
+  }
+  // highlight
+  let dx=x2-x1, dy=y2-y1; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+  let nx=-dy, ny=dx; if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny;}
+  const o=w*0.24;
+  ctx.strokeStyle='rgba(255,255,255,'+(0.08+0.2*f)+')'; ctx.lineWidth=Math.max(1,w*0.16);
+  ctx.beginPath(); ctx.moveTo(x1+nx*o-dx*.6,y1+ny*o-dy*.6); ctx.lineTo(x2+nx*o+dx*.6,y2+ny*o+dy*.6); ctx.stroke();
+}
+
+function drawLabels(pose,fp_,alpha){
+  const {sc,ox,oy}=fp_, c=K.view.c;
+  ctx.save(); ctx.globalAlpha=alpha; ctx.font='bold 10px "Courier New",monospace'; ctx.textBaseline='middle';
+  const tags=[];
+  for(const [ri,at,text] of (K.labels||[])){
+    const r=pose.ropes[ri]; if(!r) continue;
+    const idx= typeof at==='string' ? r.marks[at] : Math.round(at*(r.S.length-1));
+    if(idx===undefined) continue;
+    if(ri===0 && idx>anim.end && !r.closed) continue;
+    tags.push([rot(r.S[idx],c),text]);
+  }
+  const r0_=pose.ropes[0];
+  if(r0_.tip && anim.end<r0_.S.length-1.5){ const i=Math.floor(anim.end); tags.push([rot(r0_.S[i],c),'WORKING END','#FF3DA8']); }
+  for(const [p,text,col] of tags){
+    const X=ox+p[0]*sc, Y=oy-p[1]*sc, tw=ctx.measureText(text).width+12;
+    if(X<4||X>W-4||Y<4||Y>H-4) continue;
+    let lx=X+18, ly=Y-16; if(lx+tw>W-6) lx=X-18-tw; lx=clamp(lx,6,W-6-tw); if(ly<62) ly=Y+20; ly=clamp(ly,62,H-56);
+    ctx.strokeStyle=col||'#8a88a6'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(lx<X?lx+tw:lx,ly); ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.78)'; ctx.fillRect(lx,ly-9,tw,18);
+    ctx.strokeRect(lx+.5,ly-8.5,tw-1,17);
+    ctx.fillStyle=col||'#ecebf5'; ctx.fillText(text,lx+6,ly+1);
+    ctx.beginPath(); ctx.arc(X,Y,2.5,0,Math.PI*2); ctx.fillStyle=col||'#ecebf5'; ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBg(){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,255,198,.045)'; ctx.lineWidth=1;
+  const gs=36; ctx.beginPath();
+  for(let x=(W/2)%gs;x<W;x+=gs){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=(H/2)%gs;y<H;y+=gs){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  ctx.stroke();
+}
+
+/* ======================= state & steps ======================= */
+function stepEnd(st,pose){ const r=poses[pose].ropes[0]; if(r.closed||!st.upto) return r.S.length-1; return r.marks[st.upto]; }
+function stepHl(i){
+  const st=K.steps[i], pose=st.pose||0, r=poses[pose].ropes[0];
+  if(st.hl) return [r.marks[st.hl[0]]||0, r.marks[st.hl[1]]||r.S.length-1];
+  if(i>0 && (K.steps[i-1].pose||0)===pose && st.upto){ const a=stepEnd(K.steps[i-1],pose), b=stepEnd(st,pose); if(b>a) return [a,b]; }
+  return null;
+}
+function goStep(i,instant){
+  i=clamp(i,0,K.steps.length-1);
+  const st=K.steps[i], pose=st.pose||0, end=stepEnd(st,pose);
+  const now=performance.now();
+  if(pose!==anim.pose){ anim.fromPose=anim.pose; anim.fade=0; anim.pose=pose; anim.end=end; anim.endTo=end; anim.endFrom=end; }
+  anim.endFrom=anim.end; anim.endTo=end; anim.t0=now;
+  const dist=Math.abs(poses[pose].ropes[0].cum[Math.round(end)]-poses[pose].ropes[0].cum[Math.round(anim.endFrom)]||0);
+  anim.dur=instant?1:clamp(dist*5,380,1500);
+  if(instant){ anim.end=end; anim.fade=1; anim.fromPose=-1; }
+  stepI=i; updateStepUI(); dirty=true;
+}
+function updateStepUI(){
+  const st=K.steps[stepI];
+  document.getElementById('stepNo').textContent='STEP '+(stepI+1)+' / '+K.steps.length;
+  document.getElementById('stepT').textContent=(stepI+1)+'. '+st.t.toUpperCase();
+  document.getElementById('stepD').innerHTML=st.d;
+  document.getElementById('next').innerHTML= stepI===K.steps.length-1 ? 'TIE IT AGAIN &#8635;' : 'NEXT STEP &#9654;';
+  document.getElementById('prev').disabled = stepI===0;
+  [...document.querySelectorAll('#dots button')].forEach((b,j)=>{ b.className= j===stepI?'on': j<stepI?'done':''; });
+}
+function next(){ if(stepI>=K.steps.length-1) replay(); else goStep(stepI+1); }
+function prev(){ goStep(stepI-1); }
+function replay(){
+  const st=K.steps[0], pose=st.pose||0;
+  anim.fromPose=-1; anim.pose=pose; anim.fade=1; anim.end=0; anim.endFrom=0;
+  goStep(0);
+}
+
+function selectKnot(id,keepView){
+  K=KNOTS.find(k=>k.id===id)||KNOTS[0];
+  poses=K.build();
+  if(!keepView){ view.yaw=view.ty=K.view.yaw; view.pitch=view.tp=K.view.pitch; }
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===K.id));
+  document.getElementById('kName').textContent=K.name;
+  document.getElementById('kAka').textContent=K.aka.toUpperCase()+' · '+K.cat;
+  document.getElementById('kBlurb').textContent=K.blurb;
+  const life=document.getElementById('kLife');
+  life.style.display=K.life?'block':'none';
+  life.innerHTML='<b>LIFE-SUPPORT KNOT.</b> Climbing on this means trusting your body to it. Learn it hands-on from a qualified climber, use rated rope and cord, and test it before you leave the ground.';
+  const dots=document.getElementById('dots'); dots.innerHTML='';
+  K.steps.forEach((s,j)=>{ const b=document.createElement('button'); b.title='Step '+(j+1); b.onclick=e=>{e.stopPropagation(); goStep(j);}; dots.appendChild(b); });
+  renderTab();
+  anim.pose=K.steps[0].pose||0; anim.fromPose=-1; anim.fade=1; anim.end=0;
+  goStep(0);
+  if(location.hash.slice(1)!==K.id) history.replaceState(null,'','#'+K.id);
+  const chip=document.querySelector('.chip[data-id="'+K.id+'"]'); if(chip) chip.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+let tab='use';
+function renderTab(){
+  const b=document.getElementById('tabBody'); b.className=tab;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
+  if(tab==='stats'){
+    const L={hold:'HOLDING',tie:'EASY TO TIE',untie:'EASY TO UNTIE',adjust:'ADJUSTABLE'};
+    b.innerHTML=Object.keys(L).map(k=>`<div class="stat"><span>${L[k]}</span><span class="bar"><i style="width:${K.stats[k]*20}%"></i></span><span>${K.stats[k]}/5</span></div>`).join('')
+      +'<div class="statnote">Rough field ratings for comparing knots in this deck, not lab numbers. Rope, cord, wear, wet, and how well it\'s dressed change everything.</div>';
+  } else {
+    b.innerHTML='<ul>'+K[tab].map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+  }
+}
+
+/* ======================= loop ======================= */
+function frame(now){
+  requestAnimationFrame(frame);
+  // view easing
+  view.yaw+=(view.ty-view.yaw)*0.18; view.pitch+=(view.tp-view.pitch)*0.18;
+  const moving=Math.abs(view.ty-view.yaw)>1e-4||Math.abs(view.tp-view.pitch)>1e-4;
+  const t=clamp((now-anim.t0)/anim.dur,0,1), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  anim.end=anim.endFrom+(anim.endTo-anim.endFrom)*e;
+  if(anim.fade<1) anim.fade=Math.min(1,anim.fade+0.06);
+  if(!K||!W) return;
+  drawBg();
+  const st=K.steps[stepI], hl=stepHl(stepI);
+  const nx=K.steps[stepI+1];
+  const ghost= nx && (nx.pose||0)===anim.pose && nx.upto && t>=1 ? stepEnd(nx,anim.pose) : -1;
+  if(anim.fromPose>=0 && anim.fade<1){
+    const fpose=poses[anim.fromPose]; drawScene(fpose,1-anim.fade,fpose.ropes[0].S.length-1,null,-1);
+  }
+  const fp_=drawScene(poses[anim.pose],anim.fromPose>=0?anim.fade:1,anim.end,t>=1?hl:null,ghost);
+  drawLabels(poses[anim.pose],fp_,anim.fade);
+  if(autoplay && t>=1 && now-lastStepT>2600){ lastStepT=now; next(); }
+}
+
+/* ======================= input ======================= */
+let drag=null, autoplay=false, lastStepT=0;
+cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false}; });
+cv.addEventListener('pointermove',e=>{ if(!drag) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){ drag.moved=true; cv.classList.add('drag'); }
+  if(drag.moved){ view.ty+=dx*0.011; view.tp=clamp(view.tp+dy*0.011,-1.4,1.4); view.yaw=view.ty; view.pitch=view.tp; } });
+cv.addEventListener('pointerup',e=>{ if(drag && !drag.moved){ lastStepT=performance.now(); next(); } drag=null; cv.classList.remove('drag'); });
+cv.addEventListener('pointercancel',()=>{ drag=null; cv.classList.remove('drag'); });
+document.getElementById('next').onclick=()=>{ lastStepT=performance.now(); next(); };
+document.getElementById('prev').onclick=()=>{ lastStepT=performance.now(); prev(); };
+document.getElementById('replay').onclick=()=>{ lastStepT=performance.now(); replay(); };
+document.getElementById('play').onclick=e=>{ autoplay=!autoplay; e.currentTarget.classList.toggle('on',autoplay); lastStepT=performance.now(); if(autoplay&&stepI===K.steps.length-1) replay(); };
+document.getElementById('flip').onclick=()=>{ view.ty+=Math.PI; };
+document.getElementById('resetV').onclick=()=>{ const n=Math.round((view.ty-K.view.yaw)/(2*Math.PI)); view.ty=K.view.yaw+n*2*Math.PI; view.tp=K.view.pitch; };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
+window.addEventListener('keydown',e=>{
+  if(document.getElementById('jobs').classList.contains('on')){ if(e.key==='Escape') closeJobs(); return; }
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  else if(e.key==='r'||e.key==='R'){ replay(); }
+});
+
+// picker
+const picker=document.getElementById('picker');
+KNOTS.forEach(k=>{ const b=document.createElement('button'); b.className='chip'; b.dataset.id=k.id;
+  b.innerHTML=`<div class="cat"><i style="background:${CATS[k.cat]}"></i>${k.cat}${k.life?' · LIFE':''}</div><div class="nm">${k.name}</div>`;
+  b.onclick=()=>selectKnot(k.id); picker.appendChild(b); });
+// jobs
+const jobs=document.getElementById('jobs');
+document.getElementById('jobList').innerHTML=JOBS.map(([j,id])=>`<button class="job" data-id="${id}"><span>${j}</span><span>${KNOTS.find(k=>k.id===id).name} &#9656;</span></button>`).join('');
+document.querySelectorAll('.job').forEach(b=>b.onclick=()=>{ closeJobs(); selectKnot(b.dataset.id); document.getElementById('stageWrap').scrollIntoView({behavior:'smooth',block:'start'}); });
+function closeJobs(){ jobs.classList.remove('on'); }
+document.getElementById('jobBtn').onclick=()=>jobs.classList.add('on');
+document.getElementById('jobsX').onclick=closeJobs;
+jobs.addEventListener('click',e=>{ if(e.target===jobs) closeJobs(); });
+
+window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(document.getElementById('stageWrap'));
+resize();
+selectKnot((location.hash||'#clove').slice(1));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
