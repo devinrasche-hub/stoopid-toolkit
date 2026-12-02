@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HITCHED — THE STOOPID SHOW</title>
 <!-- link preview -->
-<meta name="description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around: clove, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta name="description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around: clove, bowline, running bowline, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
 <meta property="og:site_name" content="THE STOOPID SHOW">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://devinrasche-hub.github.io/stoopid-toolkit/stoopid_hitched.html">
@@ -14,11 +14,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HITCHED">
-<meta name="twitter:description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around: clove, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
+<meta name="twitter:description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around: clove, bowline, running bowline, timber, killick, girth, rolling, taut-line, Prusik, Blake's. Tips, mis-ties, which knot for which job. — THE STOOPID SHOW">
 <meta name="twitter:image" content="https://devinrasche-hub.github.io/stoopid-toolkit/og/stoopid_hitched.jpg">
 <!-- /link preview -->
 <meta property="og:title" content="HITCHED">
-<meta property="og:description" content="A tap-through hitch deck for tree work. Nine hitches in 3D rope you can turn around. — THE STOOPID SHOW">
+<meta property="og:description" content="A tap-through hitch deck for tree work. Eleven knots in 3D rope you can turn around. — THE STOOPID SHOW">
 <meta name="theme-color" content="#000000">
 <style>
   :root{ --teal:#00FFC6; --pink:#FF3DA8; --gold:#FFD23D; --orange:#FFB23D; --red:#FF2D2D; --blue:#3DA8FF;
@@ -400,8 +400,32 @@ function buildBlakes(){
   return {limb:null, ropes:[rope(P,{tip:true,fade:'start'}), rope(host,{fade:'both'})]};
 }
 
+/* bowline knot core in local coords (knot near origin, standing comes down from +y) */
+const BOW_HOLE=[[0,44,-3],[-10,36,-1],[-14,22,0],[-6,10,0],[8,11,0],[15,24,0],[10,38,1],[0,44,3],[-10,46,2]];
+const BOW_TAIL=[[8,2,-8],[4,20,-2],[4,32,2],[5,48,8],'up',[6,62,4],[0,72,-7],[-7,62,4],'tree',[-5,48,8],[-3,32,1],[-3,16,-6],[-6,0,-6],'down',[-8,-14,-5],'end'];
+function bowTail(P,O){ for(const q of BOW_TAIL) typeof q==='string' ? P.mark(q) : P.add(add(O,q)); }
+function buildBowline(){
+  const P=new Path(), O=[0,0,0];
+  P.add([0,330,0],[0,230,0]).mark('lblS').add([0,120,0],[0,60,0]).mark('sp');
+  BOW_HOLE.forEach(q=>P.add(q)); P.mark('hole');
+  P.add([-22,36,0],[-28,0,0],[-30,-60,0],[-17,-112,0],[0,-123,0],[17,-112,0],[30,-60,0],[27,-28,-1],[16,-12,-4]).mark('eye');
+  bowTail(P,O);
+  return {limb:null, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+function buildRunningBowline(){
+  const zS=27.5, LT=Fr([0,150,0],[1,0,0],[0,0,1]), O=[44,18,zS];
+  const P=new Path();
+  P.add([0,-330,zS],[0,-200,zS]).mark('lblS').add([0,-60,zS],[0,60,zS],[0,128,zS]).mark('sp');
+  P.wind(LT,90,1,[[0,180,0,20,22+RR]]);
+  P.add([20,124,-zS],[30,112,-12],[40,104,12],add(O,[0,64,0])).mark('over');
+  BOW_HOLE.forEach(q=>P.add(add(O,q))); P.mark('hole');
+  P.add(add(O,[-22,34,0]),add(O,[-30,10,2]),[6,0,zS+13],[-13,-8,zS],[-2,-16,zS-13],[16,-18,zS-8],[34,-16,zS-6],add(O,[16,-12,-4])).mark('eye');
+  bowTail(P,O);
+  return {limb:{c:[0,150,0],R:22,L:520}, ropes:[rope(P,{tip:true,fade:'start'})]};
+}
+
 /* ======================= knot deck ======================= */
-const CATS={ 'TIE-OFF':'#FFD23D', 'RIGGING':'#FF3DA8', 'ADJUST':'#3DA8FF', 'FRICTION':'#00FFC6' };
+const CATS={ 'LOOP':'#FF8A3D', 'TIE-OFF':'#FFD23D', 'RIGGING':'#FF3DA8', 'ADJUST':'#3DA8FF', 'FRICTION':'#00FFC6' };
 const KNOTS=[
 { id:'clove', name:'CLOVE HITCH', aka:'two turns, one X', cat:'TIE-OFF',
   blurb:'The quick hitch. Two turns around the limb and the end tucked under the crossing. Fast to tie and adjust, but it can slip or roll when the load shifts, so back it up when it matters.',
@@ -435,6 +459,40 @@ const KNOTS=[
   tips:['Hold tension on the round turn: it will hold most of the load while you tie the hitches','Both half hitches the same way round. Opposite directions make a cow hitch that slides','On slick synthetic rope, add a third half hitch','To release under load: undo the half hitches, the round turn lets you ease it out'],
   watch:['One wrap is not a round turn. Fewer wraps = more load on the hitches','Not a substitute for a proper rigging anchor or a lowering device','Half hitches can shake loose on a line that\'s repeatedly slacked; check it'],
   stats:{hold:4,tie:4,untie:5,adjust:2} },
+
+{ id:'bowline', name:'BOWLINE', aka:'the fixed loop', cat:'LOOP',
+  blurb:'A loop at the end of the rope that doesn\'t slip or jam, and still unties after a hard pull. The rabbit comes up the hole, around the tree, and back down the hole.',
+  build:()=>[buildBowline()], view:{c:[0,-10,0],span:250,yaw:0.34,pitch:0.06},
+  labels:[[0,'lblS','STANDING PART']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> is the long side. Leave plenty of <em>working end</em> for the loop you want.'},
+   {upto:'hole',t:'Make the hole',d:'Make a small loop with the side going to the end lying <em>on top</em> of the standing part. That\'s the rabbit hole.'},
+   {upto:'eye',t:'Size the loop',d:'Bring the end around to make the loop you want, back up to just under the hole.'},
+   {upto:'up',t:'Up the hole',d:'The rabbit comes <em>up through the hole from underneath</em>.'},
+   {upto:'tree',t:'Around the tree',d:'Around <em>behind</em> the standing part.'},
+   {upto:'down',t:'Back down the hole',d:'Back down through the hole, beside its own path up. The end finishes <em>inside</em> the loop.'},
+   {upto:'end',t:'Set it',d:'Hold the end and the loop side together and pull the standing part hard. Tail of at least 10 to 12 rope diameters.'}],
+  use:['A fixed loop at the end of a pull line or tag line','Tying a rope around a trunk or limb when you can reach to tie it','A loop to clip into a carabiner, or to drop over a stub'],
+  tips:['Doesn\'t slip or jam: easy to break after a heavy load by pushing the collar forward','Back it up when it matters: a Yosemite finish or a stopper on the tail','Set it hard. A loose bowline can capsize','If the tail ends up outside the loop you tied a Dutch (cowboy) bowline: still a loop, but know which one you tied'],
+  watch:['Can shake loose when it\'s repeatedly loaded and unloaded, especially in stiff or slick rope','Pulling the loop sideways (ring loading) can capsize it','Not a climbing tie-in for tree work unless your training says so: arborists use rated hardware and spliced eyes for that','Short tails pull out. Leave plenty'],
+  stats:{hold:3,tie:4,untie:5,adjust:1} },
+
+{ id:'runbow', name:'RUNNING BOWLINE', aka:'the noose that lets go', cat:'LOOP',
+  blurb:'A bowline tied around its own standing part, so the loop runs. Thrown over a limb, it chokes down when you pull and opens right back up when you\'re done.',
+  build:()=>[buildRunningBowline()], view:{c:[26,50,0],span:300,yaw:0.4,pitch:0.14},
+  labels:[[0,'lblS','STANDING PART → PULL']],
+  steps:[
+   {upto:'sp',t:'Start',d:'The <em>standing part</em> runs to whoever is pulling or lowering.'},
+   {upto:'over',t:'Over the limb',d:'Get the end over the limb (by hand, or pulled up with a throw line) and back down beside the standing part.'},
+   {upto:'hole',t:'Make the hole',d:'In the end, make a small loop with the end side <em>on top</em>: the start of a bowline.'},
+   {upto:'eye',t:'Around the standing part',d:'Take the end <em>around the standing part</em>, so the loop of the bowline will slide along it.'},
+   {upto:'up',t:'Up the hole',d:'Up through the hole from underneath.'},
+   {upto:'tree',t:'Around the tree',d:'Around behind the bowline\'s own standing part.'},
+   {upto:'end',t:'Down and run it up',d:'Back down the hole and set the bowline. Pull the standing part: the noose runs up and chokes the limb.'}],
+  use:['Pulling a limb or top in a direction: a pull line set in the tree','Tying a lowering or hauling line to a limb you can\'t reach (tie it on the ground, run it up with the throw line)','Snugging a line around a log, post, or bundle'],
+  tips:['Set the bowline before you run it up: the bowline is what holds, the noose just chokes','Run the noose up tight to the limb, and as close to where you want the pull as you safely can','To retrieve it: slack the line and the noose opens, then pull it off with the tail or a retrieval line','Same backups as a bowline: a Yosemite finish or a stopper if it will be loaded and unloaded'],
+  watch:['Never around a person. It\'s a noose','Needs steady tension to stay choked. Slack lines let it slide down or open','Rigging and pull-line loads are big: plan the drop zone and keep people out of the bight','Not life support'],
+  stats:{hold:3,tie:3,untie:5,adjust:3} },
 
 { id:'timber', name:'TIMBER HITCH', aka:'the log grabber', cat:'RIGGING',
   blurb:'A loop around the piece with the end twisted around itself. It chokes down tighter the harder you pull, then falls apart the moment the load comes off.',
@@ -546,6 +604,8 @@ const KNOTS=[
 ];
 
 const JOBS=[
+ ['Put a fixed loop in the end of a rope','bowline'],
+ ['Pull a limb or top over, or tie a line to a limb you can\'t reach','runbow'],
  ['Tie a rope to a limb, quick and temporary','clove'],
  ['Tie off a line that\'s already loaded (and untie it later)','rt2hh'],
  ['Haul up or lower a limb or log','timber'],
