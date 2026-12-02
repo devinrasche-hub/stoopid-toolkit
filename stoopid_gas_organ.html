@@ -170,7 +170,8 @@
     <button class="b" id="view">VIEW: REAR</button>
   </div>
   <div class="h">PLAY A SONG</div>
-  <div class="grid2" id="songs"></div>
+  <div id="songs" style="display:grid; grid-template-columns:1fr 46px; gap:5px;"></div>
+  <div class="rl" style="margin-top:4px"><span>&#10515; = DOWNLOAD WAV (CURRENT ROOM + REALISM)</span></div>
   <div class="h">CAPTURE</div>
   <div class="grid2">
     <button class="b wide" id="recb">&#9679; REC CLIP</button>
@@ -402,15 +403,15 @@ var AC=null, node=null, eng=null, A={};
 function send(m){ if(node && node.port) node.port.postMessage(m); else if(eng) eng.handle(m); }
 function vmsg(m){ if(S.voice.sample) smpHandle(m); else send(m); }
 function onReport(d){ S.lastF=d.f; S.lastEnv=d.env; S.lastA=d.a; }
-function makeIR(room){
-  var len=Math.max(1,Math.floor(AC.sampleRate*room.len)), buf=AC.createBuffer(2,len,AC.sampleRate);
+function makeIR(room, X){
+  X=X||AC; var len=Math.max(1,Math.floor(X.sampleRate*room.len)), buf=X.createBuffer(2,len,X.sampleRate);
   for(var c=0;c<2;c++){
     var d=buf.getChannelData(c), lp=0, k=room.bright;
     for(var i=0;i<len;i++){
       var t=i/len, n=Math.random()*2-1;
       lp=lp+(n-lp)*(k*(1-t*.6)+.02);
       d[i]=lp*Math.pow(1-t,room.decay);
-      if(room.id==='bath' && i<AC.sampleRate*.06 && Math.random()<.004) d[i]+=(Math.random()<.5?-1:1)*.6;
+      if(room.id==='bath' && i<X.sampleRate*.06 && Math.random()<.004) d[i]+=(Math.random()<.5?-1:1)*.6;
     }
   }
   return buf;
@@ -884,7 +885,7 @@ function toast(t){ var e=$('toast'); e.textContent=t; e.style.opacity=1; clearTi
 function buildButtons(){
   $('voices').innerHTML=VOICES.map(function(v){ return '<button class="b'+(v===S.voice?' on':'')+(v.sample?' wide':'')+'" data-v="'+v.id+'" style="--c:'+v.c+'">'+v.name+'</button>'; }).join('');
   $('rooms').innerHTML=ROOMS.map(function(r,i){ return '<button class="b'+(r===S.room?' on':'')+(i===4?' wide':'')+'" data-r="'+r.id+'" style="--c:#3fd2ff">'+r.name+'</button>'; }).join('');
-  $('songs').innerHTML=SONGS.map(function(s,i){ return '<button class="b" data-s="'+i+'" style="--c:var(--gold)">▶ '+s.name+'</button>'; }).join('');
+  $('songs').innerHTML=SONGS.map(function(s,i){ return '<button class="b" data-s="'+i+'" style="--c:var(--gold)">▶ '+s.name+'</button><button class="b" data-w="'+i+'" title="Download '+s.name+' as WAV" style="--c:var(--gold)">&#10515; WAV</button>'; }).join('');
 }
 buildButtons(); setComp(); $('mineBox').style.display=S.voice.sample?'block':'none'; $('real').value=Math.round(S.real*100);
 $('voices').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; setVoice(b.dataset.v); });
@@ -909,11 +910,12 @@ $('ctlbtn').addEventListener('click',function(){ $('ctl').classList.toggle('open
 
 /* songs */
 var song=null;
-$('songs').addEventListener('click',function(e){ var b=e.target.closest('[data-s]'); if(!b) return;
+$('songs').addEventListener('click',function(e){ var w=e.target.closest('[data-w]'); if(w){ exportSong(+w.dataset.w, w); return; }
+  var b=e.target.closest('[data-s]'); if(!b) return;
   var i=+b.dataset.s; if(song && song.i===i){ stopSong(); return; }
   stopSong(); playSong(i, b); });
 function stopSong(){ if(!song) return; song.stop=true; clearTimeout(song.h); noteOff('song');
-  [].forEach.call($('songs').children,function(c){ c.classList.remove('on'); c.textContent='▶ '+SONGS[+c.dataset.s].name; }); song=null; }
+  [].forEach.call($('songs').querySelectorAll('[data-s]'),function(c){ c.classList.remove('on'); c.textContent='▶ '+SONGS[+c.dataset.s].name; }); song=null; }
 function playSong(i, btn){
   if(!AC) return; var sg=SONGS[i]; setVoice(sg.voice);
   btn.classList.add('on'); btn.textContent='■ STOP';
@@ -925,6 +927,61 @@ function playSong(i, btn){
     var n=sg.n[my.k++], dur=n[1]*beat;
     if(n[0]){ noteOn(n[0],'song',.9); my.h=setTimeout(function(){ if(!my.stop) noteOff('song'); }, dur*.86); setTimeout(step,dur); }
     else { noteOff('song'); my.h=setTimeout(step,dur); }
+  })();
+}
+
+/* song → WAV: the same engine, rendered offline through the same chain */
+var exporting=false;
+function exportSong(i, btn){
+  if(exporting) return;
+  var sg=SONGS[i], v=VOICES.filter(function(x){ return x.id===sg.voice; })[0], room=S.room, sr=44100;
+  var Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Off){ toast('WAV EXPORT NOT SUPPORTED HERE'); return; }
+  exporting=true; var label=btn.innerHTML; btn.classList.add('on'); btn.textContent='0%';
+  var beat=60/sg.bpm, t=.3, ev=[];
+  sg.n.forEach(function(n){ var d=n[1]*beat;
+    if(n[0]){ ev.push([Math.round(t*sr),{t:'on',id:'s',f:mtof(n[0]+12*v.oct),vel:.9}]); ev.push([Math.round((t+d*.86)*sr),{t:'off',id:'s'}]); }
+    t+=d; });
+  ev.sort(function(a,b){ return a[0]-b[0]; });
+  var len=Math.ceil((t+v.p.tail*2.5+room.len+.5)*sr), raw=new Float32Array(len), pos=0, e=0;
+  var E=engineFactory()(sr,function(){});
+  E.handle({t:'preset',p:v.p}); E.handle({t:'real',v:S.real}); E.handle({t:'gas',v:1}); E.handle({t:'wet',v:room.id==='tub'?.45:0});
+  function fail(){ exporting=false; btn.classList.remove('on'); btn.innerHTML=label; toast('EXPORT FAILED'); }
+  (function chunk(){
+    var end=Math.min(len,pos+sr*2);
+    for(;pos<end;pos+=128){
+      while(e<ev.length && ev[e][0]<pos+128) E.handle(ev[e++][1]);
+      var m=Math.min(128,len-pos); E.process(raw.subarray(pos,pos+m),m);
+    }
+    btn.textContent=Math.round(pos/len*90)+'%';
+    if(pos<len){ setTimeout(chunk,0); return; }
+    try{
+      var X=new Off(2,len,sr), b=X.createBuffer(1,len,sr); b.getChannelData(0).set(raw);
+      var src=X.createBufferSource(); src.buffer=b;
+      function bq(type,f,Q,g){ var q=X.createBiquadFilter(); q.type=type; q.frequency.value=f; q.Q.value=Q; if(g!=null) q.gain.value=g; return q; }
+      var hp=bq('highpass',38,.707), f1=bq('peaking',v.f1[0],v.f1[1],v.f1[2]), f2=bq('peaking',v.f2[0],v.f2[1],v.f2[2]),
+          lp=bq('lowpass',v.lp,.5), rlp=bq('lowpass',room.lp,.7), dry=X.createGain(), wet=X.createGain(), conv=X.createConvolver(),
+          comp=X.createDynamicsCompressor(), master=X.createGain();
+      conv.buffer=makeIR(room,X); wet.gain.value=room.wet*1.6; dry.gain.value=1-room.wet*.45;
+      comp.threshold.value=-16; comp.ratio.value=5; comp.attack.value=.003; comp.release.value=.2; master.gain.value=.9;
+      src.connect(hp); hp.connect(f1); f1.connect(f2); f2.connect(lp); lp.connect(rlp);
+      rlp.connect(dry); rlp.connect(conv); conv.connect(wet); dry.connect(comp); wet.connect(comp); comp.connect(master); master.connect(X.destination);
+      src.start(0);
+      var done=function(out){
+        var L=out.getChannelData(0), Rc=out.getChannelData(1), n=out.length, pk=0, k;
+        for(k=0;k<n;k++) pk=Math.max(pk,Math.abs(L[k]),Math.abs(Rc[k]));
+        var g=pk>0?Math.min(1/pk*.89, 4):1, buf=new ArrayBuffer(44+n*4), d=new DataView(buf);
+        function str(o,s2){ for(var j=0;j<s2.length;j++) d.setUint8(o+j,s2.charCodeAt(j)); }
+        str(0,'RIFF'); d.setUint32(4,36+n*4,true); str(8,'WAVE'); str(12,'fmt '); d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,2,true);
+        d.setUint32(24,sr,true); d.setUint32(28,sr*4,true); d.setUint16(32,4,true); d.setUint16(34,16,true); str(36,'data'); d.setUint32(40,n*4,true);
+        for(k=0;k<n;k++){ d.setInt16(44+k*4,Math.max(-1,Math.min(1,L[k]*g))*32767,true); d.setInt16(46+k*4,Math.max(-1,Math.min(1,Rc[k]*g))*32767,true); }
+        var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+        a.download='gas_organ_'+sg.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'_'+room.id+'.wav';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },5000);
+        exporting=false; btn.classList.remove('on'); btn.innerHTML=label; toast('WAV SAVED · '+sg.name);
+      };
+      var pr=X.startRendering(); if(pr && pr.then) pr.then(done,fail); else X.oncomplete=function(ev2){ done(ev2.renderedBuffer); };
+    }catch(err){ fail(); }
   })();
 }
 
