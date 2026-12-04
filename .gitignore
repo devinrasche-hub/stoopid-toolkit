@@ -1,0 +1,13 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python cache
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
