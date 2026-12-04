@@ -1,0 +1,20 @@
+{
+  "name": "Number Garden",
+  "short_name": "Number Garden",
+  "description": "A gentle early-math app for young children. Counting, shapes, clocks, letters, and puzzles — with a spoken guide and no ads.",
+  "id": "/numbergarden/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#DCEFFC",
+  "theme_color": "#DCEFFC",
+  "lang": "en",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
