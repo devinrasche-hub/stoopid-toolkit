@@ -1,0 +1,56 @@
+name: Scheduled Site Rebuild
+
+# Rebuilds site/ hourly to publish due Yesterday, Honestly drafts and prevent
+# "site/ is out of date" failures between manual draft commits and scheduled publishes.
+# A draft with status=draft becomes visible once publish_at passes. This job
+# rebuilds the HTML, commits if anything changed, and triggers the deploy.
+
+on:
+  schedule:
+    # Every hour at :45 past the hour
+    - cron: "45 */1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: scheduled-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Check the publish rules
+        run: python3 site/_build/test_yesterday.py
+
+      - name: Rebuild the site
+        run: python3 site/_build/build.py
+
+      - name: Confirm vetoed and undue drafts are absent
+        run: python3 site/_build/test_yesterday.py --built
+
+      - name: Commit and deploy if site/ changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- site; then
+            echo "No changes to site/. Nothing to commit."
+            exit 0
+          fi
+          
+          echo "Site content changed. Committing and deploying..."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- site
+          git commit -m "Scheduled rebuild: publish due Yesterday, Honestly entries"
+          git push origin HEAD:main
+          
+          # Trigger deploy-site.yml with cutover=false (never true from automation)
+          gh workflow run deploy-site.yml --ref main -f cutover=false
