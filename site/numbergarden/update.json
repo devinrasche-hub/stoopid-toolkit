@@ -1,8 +1,8 @@
 {
-  "version": "number-garden-v5",
+  "version": "number-garden-v6",
   "baseUrl": "https://www.stoopidtv.com/numbergarden/",
-  "generatedAt": "2026-12-22T19:13:32.420Z",
-  "fileCount": 972,
+  "generatedAt": "2026-12-22T22:57:22.940Z",
+  "fileCount": 973,
   "files": [
     {
       "path": "coloring.js",
@@ -33,6 +33,11 @@
       "path": "fonts/nunito-variable.woff2",
       "sha256": "dbb48c74f3c8c9d5b4372adc3758918a63c8bc3a7fb24ffed9f8c1fcc42fb8b9",
       "bytes": 101040
+    },
+    {
+      "path": "fruitdrop.html",
+      "sha256": "6ef83e72c48616e626e031178c99ee564e8c1d844bcbb60e1a7c463a3f474a0d",
+      "bytes": 25792
     },
     {
       "path": "icons/apple-touch-icon.png",
@@ -76,8 +81,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "669b172bb11fbd88729f7208fc152163de0f30d99e5861b47ba17a9cd30c0a59",
-      "bytes": 139490
+      "sha256": "fb73fe79652a7b0d8ac5dc5d0e879af241cc106df3f96693ce840a1606cb25d1",
+      "bytes": 142282
     },
     {
       "path": "manifest.webmanifest",
@@ -86,13 +91,13 @@
     },
     {
       "path": "privacy.html",
-      "sha256": "38b41db11d41ed307a3001dab58a960f9293db2bce86a56a156025431cbaf463",
-      "bytes": 5312
+      "sha256": "684553931c9472e06e26d3bc6d6e528ff5ac0a2f517aca8a4e1ae68e7a022449",
+      "bytes": 5599
     },
     {
       "path": "sw.js",
-      "sha256": "e65df7fe07834c428c636d1e965e6160891efb1cb3cda662ce781045fda48931",
-      "bytes": 2017
+      "sha256": "ed94d30e5aa92f894a15936f4b749f749a90d22698e20e955ab17087054e7e27",
+      "bytes": 2086
     },
     {
       "path": "voice/b/0000.bin",

@@ -4,8 +4,8 @@ Capacitor shell that wraps the web app in `../site/numbergarden` as a native And
 
 ## What’s bundled
 
-- Current Number Garden web UI (including Coloring book / blank canvas and tablet landscape behavior)
-- Offline cache / content version from `site/numbergarden/update.json` (today: `number-garden-v5`)
+- Current Number Garden web UI (including Coloring book / blank canvas, Fruit Drop, and tablet landscape behavior)
+- Offline cache / content version from `site/numbergarden/update.json` (today: `number-garden-v6`)
 - Full `voice/` pack so speech works without a network after install
 - Overnight content updater (see below)
 
@@ -22,7 +22,7 @@ After this APK is installed once, later **website** content at `https://www.stoo
 | Apply | Writes Capacitor’s persisted `serverBasePath` only — WebView switches on the **next app start**, never mid-play |
 | Manifest | `https://www.stoopidtv.com/numbergarden/update.json` (file list + sha256) |
 | Offline | Keeps last good local copy / APK bundle if download fails |
-| Saves | `localStorage` key `number-garden-v1` (progress, settings, coloring) is untouched |
+| Saves | `localStorage` key `number-garden-v1` (progress, settings, coloring) and Fruit Drop’s `fruitdrop-*` keys are untouched |
 
 If the overnight job is missed (tablet off/offline), a **catch-up** download is enqueued when the app next opens or backgrounds, still applying only on a later launch.
 
