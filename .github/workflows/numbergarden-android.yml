@@ -1,0 +1,122 @@
+name: Number Garden Android APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'site/numbergarden/**'
+      - 'numbergarden-android/**'
+      - '.github/workflows/numbergarden-android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'site/numbergarden/**'
+      - 'numbergarden-android/**'
+      - '.github/workflows/numbergarden-android.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: numbergarden-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: numbergarden-android/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Avoid android-actions/setup-android: it still tries to install the obsolete
+      # `tools` package, which fails with "Failed to find package 'tools'".
+      - name: Set up Android SDK packages
+        run: |
+          set -euo pipefail
+          ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+          SDKMANAGER=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/"*/bin/sdkmanager; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Installing Android cmdline-tools..."
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            rm -rf /tmp/cmdtools-extract
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools-extract
+            rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+            mv /tmp/cmdtools-extract/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "platforms;android-36" "platforms;android-37.2" "build-tools;36.0.0"
+          # AGP looks for platforms/android-37; current cmdline packages use android-37.2
+          ln -sfn android-37.2 "$ANDROID_HOME/platforms/android-37"
+
+      - name: npm install
+        run: npm ci
+
+      - name: Unit tests
+        run: |
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew test --no-daemon
+
+      - name: Prepare release keystore
+        env:
+          NUMBERGARDEN_KEYSTORE_BASE64: ${{ secrets.NUMBERGARDEN_KEYSTORE_BASE64 }}
+          NUMBERGARDEN_KEYSTORE_PASSWORD: ${{ secrets.NUMBERGARDEN_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$NUMBERGARDEN_KEYSTORE_BASE64" ] && [ -n "$NUMBERGARDEN_KEYSTORE_PASSWORD" ]; then
+            echo "$NUMBERGARDEN_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/numbergarden-release.keystore"
+            echo "NUMBERGARDEN_KEYSTORE=$RUNNER_TEMP/numbergarden-release.keystore" >> "$GITHUB_ENV"
+            echo "NUMBERGARDEN_KEYSTORE_PASSWORD=$NUMBERGARDEN_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            ALIAS='${{ secrets.NUMBERGARDEN_KEY_ALIAS }}'
+            echo "NUMBERGARDEN_KEY_ALIAS=${ALIAS:-numbergarden}" >> "$GITHUB_ENV"
+            echo "Using repository signing secrets."
+          else
+            # CI fallback: debug keystore so the workflow still produces an installable APK.
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/numbergarden-debug.keystore" \
+              -alias numbergarden \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname 'CN=Number Garden CI Debug, OU=STOOPID, O=THE STOOPID SHOW, L=Local, ST=NA, C=US'
+            echo "NUMBERGARDEN_KEYSTORE=$RUNNER_TEMP/numbergarden-debug.keystore" >> "$GITHUB_ENV"
+            echo "NUMBERGARDEN_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "NUMBERGARDEN_KEY_ALIAS=numbergarden" >> "$GITHUB_ENV"
+            echo "WARNING: No NUMBERGARDEN_* secrets — signed with a disposable CI debug key."
+          fi
+
+      - name: Build signed release APK
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          NUMBERGARDEN_APK_OUT: ${{ github.workspace }}/numbergarden-android/dist
+        run: npm run build:apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NumberGarden-1.6.0
+          path: |
+            numbergarden-android/dist/NumberGarden-1.6.0.apk
+          if-no-files-found: error
+          retention-days: 14

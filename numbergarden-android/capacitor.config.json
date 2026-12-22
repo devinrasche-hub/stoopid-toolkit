@@ -1,0 +1,13 @@
+{
+  "appId": "com.stoopidtv.numbergarden",
+  "appName": "Number Garden",
+  "webDir": "../site/numbergarden",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#DCEFFC",
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

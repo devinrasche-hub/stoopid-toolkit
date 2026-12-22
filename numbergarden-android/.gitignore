@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Synced from ../site/numbergarden — rebuild with `npx cap sync android`
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/captures/
+android/*.iml
+android/.idea/
+android/app/release/

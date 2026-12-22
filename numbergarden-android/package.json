@@ -1,0 +1,25 @@
+{
+  "name": "numbergarden-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android shell for Number Garden (sideload APK, not Play Store)",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "open": "npx cap open android",
+    "icons": "node scripts/generate-icons.js",
+    "manifest": "node scripts/generate-update-manifest.js",
+    "build:apk": "npm run manifest && bash scripts/build-release-apk.sh",
+    "test:android": "cd android && ./gradlew test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "pngjs": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
