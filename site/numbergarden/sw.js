@@ -1,6 +1,7 @@
 /* Number Garden — offline cache. Bump CACHE when the app files change.
-   v3: voice clips live in voice/b/*.bin bundles, cached on first use (not precached). */
-const CACHE = 'number-garden-v3';
+   v3: voice clips live in voice/b/*.bin bundles, cached on first use (not precached).
+   v4: tablet landscape playable (tilt/lock keyed off screen short edge, not viewport height). */
+const CACHE = 'number-garden-v4';
 const ASSETS = ["./", "./index.html", "./privacy.html", "./manifest.webmanifest", "./fonts/baloo2-variable.woff2", "./fonts/nunito-variable.woff2", "./fonts/OFL-Baloo2.txt", "./fonts/OFL-Nunito.txt", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-1024.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-16.png", "./voice/ngvoice.js", "./voice/manifest.json"];
 
 self.addEventListener('install', event => {

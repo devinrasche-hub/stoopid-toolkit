@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>!function(){try{var s=Math.min(screen.width||0,screen.height||0);if(s&&s<500)document.documentElement.classList.add('is-phone')}catch(e){}}()</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#DCEFFC">
   <meta name="color-scheme" content="light">
@@ -33,7 +34,7 @@ body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:16
   -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
-#app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-block:14px 24px}
 
@@ -432,16 +433,53 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
 }
 
 /* Phone landscape is too tight for these games. Ask to turn the phone upright.
-   Tablets (taller than 520px in landscape) are unchanged. */
+   Gate on html.is-phone (screen short edge), not viewport height: browser chrome on
+   8" Fire / Kids tablets often shrinks landscape height under 520px and used to
+   false-trigger a height-only rule. */
 #tilt{display:none}
-@media (orientation:landscape) and (max-height:520px){
-  #tilt{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--sky);
+@media (orientation:landscape){
+  html.is-phone #tilt{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--sky);
     padding:32px 24px;text-align:center;color:var(--ink)}
-  #tilt .bloom{font-size:72px;line-height:1;margin:0 0 16px}
-  #tilt p{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.4rem);
+  html.is-phone #tilt .bloom{font-size:72px;line-height:1;margin:0 0 16px}
+  html.is-phone #tilt p{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.4rem);
     margin:0;line-height:1.2;max-width:22ch}
-  #tilt small{display:block;margin-top:12px;font-weight:800;color:var(--muted);font-size:1rem}
-  #app,#start{visibility:hidden !important;pointer-events:none}
+  html.is-phone #tilt small{display:block;margin-top:12px;font-weight:800;color:var(--muted);font-size:1rem}
+  html.is-phone #app,html.is-phone #start{visibility:hidden !important;pointer-events:none}
+}
+
+/* Tablet (and other non-phone) landscape: side-by-side play stage + answers so
+   short viewports (browser chrome on 8" tablets) still fit the choice buttons. */
+@media (orientation:landscape){
+  html:not(.is-phone) .topbar{padding-block:4px 2px}
+  html:not(.is-phone) .iconbtn{width:44px;height:44px;border-radius:14px}
+  html:not(.is-phone) .iconbtn svg{width:24px;height:24px}
+  html:not(.is-phone) .dots i{width:16px;height:16px}
+  html:not(.is-phone) .promptrow{min-height:36px}
+  html:not(.is-phone) .prompt{font-size:clamp(1.15rem,2.8vw,1.75rem)}
+  html:not(.is-phone) .prompt small{font-size:.85rem}
+  html:not(.is-phone) #play.screen{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:10px;align-items:stretch;min-height:0;overflow:hidden;
+  }
+  html:not(.is-phone) #play .topbar{grid-column:1/-1}
+  html:not(.is-phone) #play .promptrow{grid-column:1/-1}
+  html:not(.is-phone) #play .stage{grid-column:1;grid-row:3;padding:10px;gap:8px;border-radius:22px;margin-top:0;min-height:0}
+  html:not(.is-phone) #play .answers{
+    grid-column:2;grid-row:3;flex-direction:column;flex-wrap:nowrap;justify-content:center;
+    padding:4px 2px;min-height:0;gap:10px;align-self:stretch;
+  }
+  html:not(.is-phone) .choice{width:clamp(60px,12vmin,100px);height:clamp(60px,12vmin,100px);
+    font-size:clamp(1.6rem,5vmin,2.6rem);border-radius:22px}
+  html:not(.is-phone) .choice.wide{width:auto;min-width:clamp(72px,14vmin,120px);font-size:clamp(1.2rem,3.5vmin,1.8rem);padding:0 16px}
+  html:not(.is-phone) .choice.clockchoice{width:clamp(76px,14vmin,118px);height:clamp(76px,14vmin,118px)}
+  html:not(.is-phone) .tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  html:not(.is-phone) .tile{min-height:108px;padding:8px 6px 6px;overflow:hidden}
+  html:not(.is-phone) .tile .pv{height:56px;overflow:hidden}
+  html:not(.is-phone) .tile .clock{width:52px}
+  html:not(.is-phone) .surprise{margin-top:8px;padding:8px 14px;font-size:clamp(1.2rem,3.2vw,1.7rem)}
+  html:not(.is-phone) .gardenwrap{margin-top:10px}
+  html:not(.is-phone) .garden{min-height:64px;font-size:26px}
+  html:not(.is-phone) .clock{width:min(42vmin,240px)}
 }
 
 /* Keep the title and Grown-ups button clear of the notch in standalone mode. */
@@ -1828,11 +1866,20 @@ function renderParents(){
 
 /* ---------- boot ---------- */
 state=load();
+/* Phones' CSS short edge is typically ≤480. Fire HD 8 / Kids tablets report ~533–602
+   even when browser chrome makes the *viewport* shorter than 520px in landscape. */
+function markPhoneFormFactor(){
+  try{
+    const short=Math.min(screen.width||0,screen.height||0);
+    document.documentElement.classList.toggle('is-phone', !!(short && short < 500));
+  }catch(e){}
+}
+markPhoneFormFactor();
 renderHome();
 function lockPhonePortrait(){
   try{
-    const short = Math.min(screen.width||0, screen.height||0);
-    if(short && short < 600 && screen.orientation && typeof screen.orientation.lock==='function'){
+    if(!document.documentElement.classList.contains('is-phone')) return;
+    if(screen.orientation && typeof screen.orientation.lock==='function'){
       screen.orientation.lock('portrait').catch(()=>{});
     }
   }catch(e){}
