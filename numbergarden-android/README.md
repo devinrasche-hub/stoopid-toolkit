@@ -5,16 +5,40 @@ Capacitor shell that wraps the web app in `../site/numbergarden` as a native And
 ## What’s bundled
 
 - Current Number Garden web UI (including Coloring book / blank canvas and tablet landscape behavior)
-- Offline cache `number-garden-v5`
+- Offline cache / content version from `site/numbergarden/update.json` (today: `number-garden-v5`)
 - Full `voice/` pack so speech works without a network after install
+- Overnight content updater (see below)
 
 Web assets are copied into the Android project at build time via `npx cap sync android` (not committed).
+
+## Overnight website updates
+
+After this APK is installed once, later **website** content at `https://www.stoopidtv.com/numbergarden/` can reach the tablet without another sideload.
+
+| | |
+| --- | --- |
+| Window | **1:00–5:00 AM America/Chicago** (targets **2:00 AM**) |
+| Mechanism | Android **WorkManager** downloads in the background while the app is closed |
+| Apply | Writes Capacitor’s persisted `serverBasePath` only — WebView switches on the **next app start**, never mid-play |
+| Manifest | `https://www.stoopidtv.com/numbergarden/update.json` (file list + sha256) |
+| Offline | Keeps last good local copy / APK bundle if download fails |
+| Saves | `localStorage` key `number-garden-v1` (progress, settings, coloring) is untouched |
+
+If the overnight job is missed (tablet off/offline), a **catch-up** download is enqueued when the app next opens or backgrounds, still applying only on a later launch.
+
+Regenerate the manifest when web assets change:
+
+```bash
+npm run manifest
+```
+
+(`sw.js` `CACHE` value is the content version string.)
 
 ## Requirements
 
 - Node.js **≥ 24**
 - JDK 17+ (21 is fine)
-- Android SDK with Platform **35** and Build-Tools **35.0.0**
+- Android SDK with Platform **35+** / **37** compileSdk (see `android/variables.gradle`)
 - A release keystore (keep it **out of git**)
 
 ## One-time keystore (sideload signing)
@@ -42,22 +66,28 @@ npm install
 npm run build:apk
 ```
 
-Output: `numbergarden-android/dist/NumberGarden-1.5.0.apk`
+Output: `numbergarden-android/dist/NumberGarden-1.6.0.apk`
 
 Optional: `NUMBERGARDEN_APK_OUT=/somewhere` to change the output folder.
 
-## Install on a tablet
+Unit tests:
+
+```bash
+npm run test:android
+```
+
+## Install / upgrade on a tablet
 
 1. Copy the APK to the tablet (USB, Drive, email, etc.).
 2. Allow install from that source if prompted.
-3. Open the APK and install **Number Garden**.
+3. Open the APK and install **Number Garden** (upgrading over 1.5.0 keeps saves if the **same keystore** signed both).
 4. In iWawa / Kids Mode, add the **Number Garden** app icon to the kids desktop.
 
-Same keystore must be reused for later updates if you want Android to treat them as upgrades.
+Same keystore must be reused for APK upgrades. Website content updates after that do **not** need a new APK.
 
 ## CI
 
-`.github/workflows/numbergarden-android.yml` builds the APK and uploads it as a workflow artifact named `NumberGarden-1.5.0`.
+`.github/workflows/numbergarden-android.yml` runs unit tests, builds the APK, and uploads artifact `NumberGarden-1.6.0`.
 
 Optional repository secrets (reuse the same keystore as local sideload builds):
 
@@ -74,5 +104,5 @@ Without those secrets, CI signs with a disposable debug key (fine for a one-off 
 | Field | Value |
 | --- | --- |
 | applicationId | `com.stoopidtv.numbergarden` |
-| versionName | `1.5.0` |
-| versionCode | `5` (aligned with web cache v5) |
+| versionName | `1.6.0` |
+| versionCode | `6` |

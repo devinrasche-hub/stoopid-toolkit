@@ -74,6 +74,12 @@ jobs:
       - name: npm install
         run: npm ci
 
+      - name: Unit tests
+        run: |
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew test --no-daemon
+
       - name: Prepare release keystore
         env:
           NUMBERGARDEN_KEYSTORE_BASE64: ${{ secrets.NUMBERGARDEN_KEYSTORE_BASE64 }}
@@ -109,8 +115,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NumberGarden-1.5.0
+          name: NumberGarden-1.6.0
           path: |
-            numbergarden-android/dist/NumberGarden-1.5.0.apk
+            numbergarden-android/dist/NumberGarden-1.6.0.apk
           if-no-files-found: error
           retention-days: 14

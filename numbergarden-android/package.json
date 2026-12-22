@@ -7,7 +7,9 @@
     "sync": "npx cap sync android",
     "open": "npx cap open android",
     "icons": "node scripts/generate-icons.js",
-    "build:apk": "bash scripts/build-release-apk.sh"
+    "manifest": "node scripts/generate-update-manifest.js",
+    "build:apk": "npm run manifest && bash scripts/build-release-apk.sh",
+    "test:android": "cd android && ./gradlew test"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

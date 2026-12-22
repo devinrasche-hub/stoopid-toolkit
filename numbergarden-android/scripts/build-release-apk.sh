@@ -37,12 +37,13 @@ fi
 
 OUT_DIR="${NUMBERGARDEN_APK_OUT:-$ROOT/dist}"
 mkdir -p "$OUT_DIR"
-OUT_APK="$OUT_DIR/NumberGarden-1.5.0.apk"
+OUT_APK="$OUT_DIR/NumberGarden-1.6.0.apk"
 cp -f "$APK_SRC" "$OUT_APK"
 sha256sum "$OUT_APK" | tee "$OUT_APK.sha256"
 
 echo "Built: $OUT_APK"
 ls -lh "$OUT_APK"
-# Quick content checks (coloring + cache bump + voice pack)
-unzip -l "$OUT_APK" | rg -n 'assets/public/coloring\.js|assets/public/sw\.js|assets/public/voice/b/' | head -20 || true
+# Quick content checks (coloring + cache bump + voice pack + updater manifest)
+unzip -l "$OUT_APK" | grep -E 'assets/public/(coloring\.js|sw\.js|update\.json)|ContentUpdater|NumberGardenApp' | head -30 || true
 unzip -p "$OUT_APK" assets/public/sw.js | head -6 || true
+unzip -p "$OUT_APK" assets/public/update.json | head -5 || true
