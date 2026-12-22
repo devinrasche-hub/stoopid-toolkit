@@ -1,7 +1,7 @@
 {
-  "version": "number-garden-v6",
+  "version": "number-garden-v7",
   "baseUrl": "https://www.stoopidtv.com/numbergarden/",
-  "generatedAt": "2026-12-22T22:57:22.940Z",
+  "generatedAt": "2026-12-22T23:13:31.504Z",
   "fileCount": 973,
   "files": [
     {
@@ -81,8 +81,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "fb73fe79652a7b0d8ac5dc5d0e879af241cc106df3f96693ce840a1606cb25d1",
-      "bytes": 142282
+      "sha256": "86bc263a3117562e86385b7f8fb1bab9a33168c240cdddedcab5b01299c53c09",
+      "bytes": 149124
     },
     {
       "path": "manifest.webmanifest",
@@ -96,8 +96,8 @@
     },
     {
       "path": "sw.js",
-      "sha256": "ed94d30e5aa92f894a15936f4b749f749a90d22698e20e955ab17087054e7e27",
-      "bytes": 2086
+      "sha256": "4473c30ba06f6e6c39efb4aa6daf22b0f8b3e37e10409d2f38b80b7717ee9e25",
+      "bytes": 2152
     },
     {
       "path": "voice/b/0000.bin",

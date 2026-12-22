@@ -115,8 +115,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NumberGarden-1.6.0
+          name: NumberGarden-1.6.1
           path: |
-            numbergarden-android/dist/NumberGarden-1.6.0.apk
+            numbergarden-android/dist/NumberGarden-1.6.1.apk
           if-no-files-found: error
           retention-days: 14

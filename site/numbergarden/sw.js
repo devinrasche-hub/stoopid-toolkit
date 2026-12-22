@@ -2,8 +2,9 @@
    v3: voice clips live in voice/b/*.bin bundles, cached on first use (not precached).
    v4: tablet landscape playable (tilt/lock keyed off screen short edge, not viewport height).
    v5: Coloring book + blank canvas (coloring.js).
-   v6: Fruit Drop merging game (fruitdrop.html). */
-const CACHE = 'number-garden-v6';
+   v6: Fruit Drop merging game (fruitdrop.html).
+   v7: Parent on-demand "check for updates" bridge (Android app). */
+const CACHE = 'number-garden-v7';
 const ASSETS = ["./", "./index.html", "./privacy.html", "./manifest.webmanifest", "./coloring.js", "./fruitdrop.html", "./fonts/baloo2-variable.woff2", "./fonts/nunito-variable.woff2", "./fonts/OFL-Baloo2.txt", "./fonts/OFL-Nunito.txt", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-1024.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-16.png", "./voice/ngvoice.js", "./voice/manifest.json"];
 
 self.addEventListener('install', event => {

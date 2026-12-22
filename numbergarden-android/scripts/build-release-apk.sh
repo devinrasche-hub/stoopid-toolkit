@@ -37,7 +37,7 @@ fi
 
 OUT_DIR="${NUMBERGARDEN_APK_OUT:-$ROOT/dist}"
 mkdir -p "$OUT_DIR"
-OUT_APK="$OUT_DIR/NumberGarden-1.6.0.apk"
+OUT_APK="$OUT_DIR/NumberGarden-1.6.1.apk"
 cp -f "$APK_SRC" "$OUT_APK"
 sha256sum "$OUT_APK" | tee "$OUT_APK.sha256"
 

@@ -31,6 +31,12 @@ public final class ContentUpdater {
         FAILED
     }
 
+    /** Optional callbacks for on-demand / parent-triggered checks. */
+    public interface ProgressListener {
+        void onChecking();
+        void onDownloading(int completed, int total, String path);
+    }
+
     public interface HttpClient {
         byte[] get(String url) throws Exception;
     }
@@ -42,6 +48,7 @@ public final class ContentUpdater {
 
     public interface Prefs {
         String getString(String key, String def);
+        long getLong(String key, long def);
         void putString(String key, String value);
         void putLong(String key, long value);
         void remove(String key);
@@ -83,15 +90,20 @@ public final class ContentUpdater {
     }
 
     public Result checkAndApplyForNextLaunch() {
+        return checkAndApplyForNextLaunch(null);
+    }
+
+    public Result checkAndApplyForNextLaunch(ProgressListener progress) {
         updatePrefs.putLong(UpdateConfig.KEY_LAST_CHECK_AT, System.currentTimeMillis());
         updatePrefs.apply();
+        if (progress != null) progress.onChecking();
         try {
             String manifestJson = new String(
                 http.get(UpdateConfig.BASE_URL + UpdateConfig.MANIFEST_NAME),
                 StandardCharsets.UTF_8
             );
             UpdateManifest remote = UpdateManifest.parse(manifestJson);
-            String localVersion = updatePrefs.getString(UpdateConfig.KEY_CONTENT_VERSION, readBundledVersion());
+            String localVersion = currentContentVersion();
             if (remote.version.equals(localVersion)) {
                 updatePrefs.putLong(UpdateConfig.KEY_LAST_SUCCESS_AT, System.currentTimeMillis());
                 updatePrefs.remove(UpdateConfig.KEY_LAST_ERROR);
@@ -106,8 +118,11 @@ public final class ContentUpdater {
             }
 
             File previous = resolveActiveDir();
+            int total = remote.files.size();
+            int completed = 0;
 
             for (UpdateManifest.FileEntry entry : remote.files) {
+                if (progress != null) progress.onDownloading(completed, total, entry.path);
                 File dest = new File(staging, entry.path);
                 File parent = dest.getParentFile();
                 if (parent != null && !parent.exists() && !parent.mkdirs()) {
@@ -118,11 +133,13 @@ public final class ContentUpdater {
                     File prevFile = new File(previous, entry.path);
                     if (prevFile.isFile() && entry.sha256.equals(sha256File(prevFile))) {
                         copyFile(prevFile, dest);
+                        completed++;
                         continue;
                     }
                 }
 
                 if (copyAssetIfMatches("public/" + entry.path, dest, entry.sha256)) {
+                    completed++;
                     continue;
                 }
 
@@ -139,6 +156,10 @@ public final class ContentUpdater {
                     );
                 }
                 writeBytes(dest, bytes);
+                completed++;
+            }
+            if (progress != null && total > 0) {
+                progress.onDownloading(completed, total, null);
             }
 
             writeBytes(new File(staging, UpdateConfig.MANIFEST_NAME), manifestJson.getBytes(StandardCharsets.UTF_8));
@@ -162,6 +183,7 @@ public final class ContentUpdater {
 
             updatePrefs.putString(UpdateConfig.KEY_CONTENT_VERSION, remote.version);
             updatePrefs.putString(UpdateConfig.KEY_ACTIVE_PATH, promoted.getAbsolutePath());
+            updatePrefs.putString(UpdateConfig.KEY_PENDING_RESTART, "1");
             updatePrefs.putLong(UpdateConfig.KEY_LAST_SUCCESS_AT, System.currentTimeMillis());
             updatePrefs.remove(UpdateConfig.KEY_LAST_ERROR);
             updatePrefs.apply();
@@ -176,6 +198,26 @@ public final class ContentUpdater {
         }
     }
 
+    public String currentContentVersion() {
+        return updatePrefs.getString(UpdateConfig.KEY_CONTENT_VERSION, readBundledVersion());
+    }
+
+    public boolean isPendingRestart() {
+        return "1".equals(updatePrefs.getString(UpdateConfig.KEY_PENDING_RESTART, null));
+    }
+
+    public String lastError() {
+        return updatePrefs.getString(UpdateConfig.KEY_LAST_ERROR, null);
+    }
+
+    public long lastCheckAt() {
+        return updatePrefs.getLong(UpdateConfig.KEY_LAST_CHECK_AT, 0L);
+    }
+
+    public long lastSuccessAt() {
+        return updatePrefs.getLong(UpdateConfig.KEY_LAST_SUCCESS_AT, 0L);
+    }
+
     public String readBundledVersion() {
         if (bundledVersionFallback != null) return bundledVersionFallback;
         try {
@@ -185,6 +227,14 @@ public final class ContentUpdater {
         } catch (Exception e) {
             return "bundled";
         }
+    }
+
+    /** Clears the "restart to apply" flag after Capacitor has loaded the new path. */
+    public static void clearPendingRestart(Context context) {
+        context.getSharedPreferences(UpdateConfig.PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(UpdateConfig.KEY_PENDING_RESTART)
+            .apply();
     }
 
     private File resolveActiveDir() {
@@ -254,6 +304,11 @@ public final class ContentUpdater {
             }
 
             @Override
+            public long getLong(String key, long def) {
+                return sp.getLong(key, def);
+            }
+
+            @Override
             public void putString(String key, String value) {
                 editor.putString(key, value);
             }
@@ -281,7 +336,7 @@ public final class ContentUpdater {
         conn.setReadTimeout(120_000);
         conn.setInstanceFollowRedirects(true);
         conn.setRequestProperty("Accept", "*/*");
-        conn.setRequestProperty("User-Agent", "NumberGardenAndroidUpdater/1.6");
+        conn.setRequestProperty("User-Agent", "NumberGardenAndroidUpdater/1.6.1");
         try {
             int code = conn.getResponseCode();
             InputStream in = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
