@@ -485,6 +485,53 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
 /* Keep the title and Grown-ups button clear of the notch in standalone mode. */
 #app{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
 
+/* ---------- coloring ---------- */
+#color.screen{min-height:0;overflow:hidden}
+.ng-color{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:4px;overflow:hidden}
+.ng-color-pick{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;flex:none;scroll-snap-type:x proximity}
+.ng-page{flex:none;scroll-snap-align:start;border:0;border-radius:18px;background:var(--bed);box-shadow:0 4px 0 var(--line);
+  min-width:86px;padding:8px 10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ng-page.on{background:var(--sun-t);box-shadow:0 4px 0 #E0C27A}
+.ng-page:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.ng-page-thumb{font-size:1.6rem;line-height:1}
+.ng-page-name{font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1.1}
+.ng-color-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.ng-color-stagewrap{flex:1;min-height:0;background:var(--bed);border-radius:24px;box-shadow:0 6px 0 var(--line);padding:8px;display:flex}
+.ng-color-stage{position:relative;flex:1;min-height:0;min-width:0;border-radius:16px;overflow:hidden;background:#fff;
+  background-image:radial-gradient(circle at 1px 1px,rgba(200,220,232,.55) 1px,transparent 0);background-size:18px 18px}
+.ng-color-svg{position:absolute;inset:0;z-index:1;display:grid;place-items:center;pointer-events:auto}
+.ng-color-svg svg{width:100%;height:100%;max-width:100%;max-height:100%;touch-action:manipulation}
+.ng-color-svg .cf{transition:fill .08s}
+.ng-color-paint{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:none}
+.ng-color-side{flex:none;display:flex;flex-direction:column;gap:8px}
+.ng-color-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ng-tool{border:0;border-radius:18px;background:var(--bed);box-shadow:0 4px 0 var(--line);min-height:56px;min-width:56px;
+  padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:.72rem;color:var(--muted)}
+.ng-tool svg{width:28px;height:28px}
+.ng-tool.on{background:var(--sea-t);color:var(--ink);box-shadow:0 4px 0 #A8C4E8}
+.ng-tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.ng-color-palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:2px}
+.ng-swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:0 3px 0 rgba(29,58,75,.15);padding:0}
+.ng-swatch.on{border-color:var(--ink);scale:1.08}
+.ng-swatch.light{border-color:var(--line)}
+.ng-swatch.light.on{border-color:var(--ink)}
+.ng-swatch:active{transform:translateY(2px)}
+
+@media (orientation:landscape){
+  html:not(.is-phone) #color .topbar{padding-block:4px 2px}
+  html:not(.is-phone) .ng-color{gap:6px}
+  html:not(.is-phone) .ng-color-body{flex-direction:row;align-items:stretch}
+  html:not(.is-phone) .ng-color-stagewrap{flex:1}
+  html:not(.is-phone) .ng-color-side{width:min(220px,34vw);justify-content:center}
+  html:not(.is-phone) .ng-color-tools{flex-direction:row;flex-wrap:wrap}
+  html:not(.is-phone) .ng-tool{min-height:48px;min-width:48px;font-size:.65rem}
+  html:not(.is-phone) .ng-tool svg{width:24px;height:24px}
+  html:not(.is-phone) .ng-swatch{width:38px;height:38px}
+  html:not(.is-phone) .ng-page{min-width:72px;padding:6px 8px}
+  html:not(.is-phone) .ng-page-thumb{font-size:1.3rem}
+  html:not(.is-phone) .ng-page-name{font-size:.8rem}
+}
+
   </style>
 </head>
 <body>
@@ -563,6 +610,15 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
     </div>
   </section>
 
+  <!-- COLORING -->
+  <section class="screen" id="color" hidden>
+    <div class="topbar">
+      <button class="iconbtn" id="colorHome" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 16 5l11 10v12H20v-8h-8v8H5z" fill="#1D3A4B"/></svg></button>
+      <h2 class="prompt" style="flex:1">Coloring</h2>
+    </div>
+    <div id="colorRoot" class="ng-color" aria-label="Coloring book"></div>
+  </section>
+
   <!-- PARENTS -->
   <section class="screen scroll" id="parents" hidden>
     <div class="parents" id="parentsBody"></div>
@@ -577,6 +633,7 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
 </div>
 
 <script src="voice/ngvoice.js"></script>
+<script src="coloring.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1019,6 +1076,7 @@ function startSkill(k){
   hush(); ac();
   if(k==='board'){ openBoard(); return; }
   if(k==='times'){ openTimes(); return; }
+  if(k==='color'){ openColoring(); return; }
   run={skill:k,i:0,good:0,leveled:false,qid:0,startLv:lvlOf(k)};
   state.last=k; save();
   show('play');
@@ -1548,26 +1606,34 @@ const SK={
   times:{name:'Times Table',tint:'t-leaf',explore:true,
     why:'A multiplication chart to play with, not to memorise yet. Each box shows as rows of dots, the edge numbers count by 2s, 3s, 4s, and you can spot that 3 × 4 and 4 × 3 land on the same answer.',
     levels:[{d:'Explore (no levels)'}],
-    preview(){ const g=h('div',{style:'display:grid;grid-template-columns:repeat(5,13px);gap:2px'}); for(let i=0;i<25;i++){ const r=Math.floor(i/5),c=i%5; g.append(h('i',{style:`height:13px;border-radius:3px;background:${!r||!c?'#1D3A4B':r===c?'#2E9A56':(r<=2&&c<=3?'#FFE1E8':'#fff')}`})); } return g; }}
+    preview(){ const g=h('div',{style:'display:grid;grid-template-columns:repeat(5,13px);gap:2px'}); for(let i=0;i<25;i++){ const r=Math.floor(i/5),c=i%5; g.append(h('i',{style:`height:13px;border-radius:3px;background:${!r||!c?'#1D3A4B':r===c?'#2E9A56':(r<=2&&c<=3?'#FFE1E8':'#fff')}`})); } return g; }},
+  color:{name:'Coloring',tint:'t-plum',explore:true,
+    why:'A quiet coloring book and blank page. Paint buckets fill shapes, crayons and brushes draw freehand, and pictures stay on this device. Shapes, cars, flowers, trees, bees and other garden friends — no ads, no accounts.',
+    levels:[{d:'Explore (no levels)'}],
+    preview(){ return h('div',{html:'<svg viewBox="0 0 90 70" width="78" height="60" aria-hidden="true"><circle cx="28" cy="28" r="16" fill="#FFE1E8" stroke="#1D3A4B" stroke-width="3"/><rect x="50" y="14" width="28" height="28" rx="4" fill="#DDF4E3" stroke="#1D3A4B" stroke-width="3"/><path d="M18 58 Q45 40 72 58" fill="none" stroke="#2F7FE0" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="52" r="8" fill="#FFB52E" stroke="#1D3A4B" stroke-width="2.5"/></svg>'}); }}
 };
 const SKILL_KEYS=Object.keys(SK).filter(k=>!SK[k].explore);
 
 /* ---------- persistence: this device only. Nothing is sent to a server. ---------- */
 function normalize(s){
-  const o=Object.assign({v:1,name:'',voice:true,sound:true,rate:.9,flowers:0,garden:[],skills:{},last:'',updatedAt:0},s&&typeof s==='object'?s:{});
+  const o=Object.assign({v:1,name:'',voice:true,sound:true,rate:.9,flowers:0,garden:[],skills:{},coloring:null,last:'',updatedAt:0},s&&typeof s==='object'?s:{});
   o.skills=o.skills&&typeof o.skills==='object'?o.skills:{};
   for(const k of SKILL_KEYS){ const x=o.skills[k]||{};
     o.skills[k]={lv:clamp(x.lv|0||1,1,SK[k].levels.length),streak:x.streak|0,missRun:x.missRun|0,hist:Array.isArray(x.hist)?x.hist.slice(-20).map(v=>v?1:0):[],total:x.total|0}; }
   if(!Array.isArray(o.garden)) o.garden=[]; o.garden=o.garden.filter(g=>typeof g==='string').slice(-300);
   o.flowers=o.flowers|0; o.rate=clamp(+o.rate||.9,.6,1.2); o.name=String(o.name||'').slice(0,30);
+  o.coloring=o.coloring&&typeof o.coloring==='object'?o.coloring:{pages:{},lastPage:'shapes'};
+  if(!o.coloring.pages||typeof o.coloring.pages!=='object') o.coloring.pages={};
   return o;
 }
 function load(){ try{ const r=localStorage.getItem(KEY); if(r) return normalize(JSON.parse(r)); }catch(e){} return normalize(null); }
 function save(){ state.updatedAt=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
 
 /* ---------- screens ---------- */
+let colorSession=null;
 function show(id){
-  current=id; ['home','play','reward','board','times','parents'].forEach(s=>{ $('#'+s).hidden=s!==id; });
+  if(current==='color'&&id!=='color'&&colorSession){ try{ colorSession.destroy(); }catch(e){} colorSession=null; }
+  current=id; ['home','play','reward','board','times','color','parents'].forEach(s=>{ $('#'+s).hidden=s!==id; });
   if(id!=='board'&&id!=='times') boardTok++;
 }
 function renderHome(){
@@ -1617,6 +1683,22 @@ function goHome(){ hush(); run=null; show('home'); renderHome(); }
 $('#homeBtn').addEventListener('click',goHome);
 $('#boardHome').addEventListener('click',goHome);
 $('#timesHome').addEventListener('click',goHome);
+$('#colorHome').addEventListener('click',goHome);
+
+function openColoring(){
+  show('color');
+  const root=$('#colorRoot');
+  if(!window.NGColoring||typeof NGColoring.mount!=='function'){
+    root.innerHTML=''; root.append(h('p',{style:'padding:24px;font-weight:800;color:var(--muted)'},'Coloring needs a moment to load. Go home and try again.'));
+    return;
+  }
+  colorSession=NGColoring.mount(root,{
+    store:state.coloring||{pages:{},lastPage:'shapes'},
+    onChange(store){ state.coloring=store; save(); },
+    say:t=>say(t),
+    sfx
+  });
+}
 $('#again').addEventListener('click',()=>{ ac(); speakPrompt(); });
 $('#surprise').addEventListener('click',()=>{ ac(); const opts=SKILL_KEYS.filter(k=>k!==state.last); startSkill(pick(opts)); });
 
@@ -1862,6 +1944,7 @@ function renderParents(){
     state=normalize(keep); save(); renderParents();
   });
   P.append(reset);
+  P.append(h('p',{class:'note'},'Reset also clears saved coloring pages on this device.'));
 }
 
 /* ---------- boot ---------- */
