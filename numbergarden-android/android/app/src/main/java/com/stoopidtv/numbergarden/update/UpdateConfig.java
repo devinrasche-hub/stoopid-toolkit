@@ -29,6 +29,11 @@ public final class UpdateConfig {
     public static final String KEY_LAST_SUCCESS_AT = "lastSuccessAt";
     public static final String KEY_LAST_ERROR = "lastError";
     public static final String KEY_ACTIVE_PATH = "activeContentPath";
+    /**
+     * Set when a download finished while the process is alive. Cleared on next
+     * cold start once Capacitor has applied {@link #CAP_SERVER_PATH}.
+     */
+    public static final String KEY_PENDING_RESTART = "pendingRestart";
 
     public static final String WORK_UNIQUE_NIGHTLY = "numbergarden-nightly-update";
     public static final String WORK_UNIQUE_CATCHUP = "numbergarden-catchup-update";

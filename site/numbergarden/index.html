@@ -540,6 +540,28 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
   html:not(.is-phone) .ng-fruit-frame{border-radius:18px}
 }
 
+/* ---------- parent on-demand update (Android app only) ---------- */
+.ng-ver{
+  align-self:center;margin:10px 0 4px;padding:4px 10px;border:0;background:transparent;
+  font:600 .72rem/1.2 var(--body);color:rgba(29,58,75,.38);letter-spacing:.02em;
+  -webkit-user-select:none;user-select:none;touch-action:none;
+}
+.ng-ver.holding{color:rgba(29,58,75,.7)}
+.ng-upd{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(29,58,75,.35);backdrop-filter:blur(2px);
+}
+.ng-upd[hidden]{display:none!important}
+.ng-upd-card{
+  width:min(420px,100%);background:var(--bed);border-radius:22px;padding:20px 18px 16px;
+  box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;gap:12px;text-align:left;
+}
+.ng-upd-card h2{font-family:var(--display);font-weight:800;font-size:1.45rem;margin:0;line-height:1.15;color:var(--ink)}
+.ng-upd-card p{margin:0;line-height:1.45;color:var(--ink)}
+.ng-upd-meta{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ng-upd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ng-upd-actions .bigbtn{flex:1;min-width:120px;font-size:1.05rem;padding:12px 14px}
+
   </style>
 </head>
 <body>
@@ -570,7 +592,18 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
       <div class="gardenhead">My garden <small id="gcount"></small></div>
       <button class="garden" id="garden" aria-label="Count my flowers"></button>
     </div>
+    <!-- Android only: long-press (~3s) opens parent update status. Hidden on plain web. -->
+    <button type="button" class="ng-ver" id="ngVerBadge" hidden aria-label="Grown-ups: hold for updates"></button>
   </section>
+
+  <div class="ng-upd" id="ngUpd" hidden role="dialog" aria-modal="true" aria-labelledby="ngUpdTitle">
+    <div class="ng-upd-card">
+      <h2 id="ngUpdTitle">Garden updates</h2>
+      <p class="ng-upd-meta" id="ngUpdVersion"></p>
+      <p id="ngUpdStatus">Hold on…</p>
+      <div class="ng-upd-actions" id="ngUpdActions"></div>
+    </div>
+  </div>
 
   <!-- PLAY -->
   <section class="screen" id="play" hidden>
@@ -1990,6 +2023,137 @@ function renderParents(){
   P.append(reset);
   P.append(h('p',{class:'note'},'Reset also clears saved coloring pages on this device. Fruit Drop keeps its own score and crate (separate from this reset) until you start a new game there or delete the app.'));
 }
+
+/* ---------- Android parent: check for updates now ---------- */
+(function parentUpdateCheck(){
+  const HOLD_MS=3000;
+  let plugin=null;
+  let statusHandle=null;
+  let busy=false;
+
+  function nativePlugin(){
+    try{
+      const Cap=window.Capacitor;
+      if(!Cap||typeof Cap.isNativePlatform!=='function'||!Cap.isNativePlatform()) return null;
+      if(typeof Cap.isPluginAvailable==='function'&&!Cap.isPluginAvailable('NgContentUpdate')) return null;
+      if(!plugin) plugin=Cap.registerPlugin('NgContentUpdate');
+      return plugin;
+    }catch(e){ return null; }
+  }
+
+  function setStatus(text){ const el=$('#ngUpdStatus'); if(el) el.textContent=text; }
+  function setVersion(v){
+    const el=$('#ngUpdVersion');
+    if(!el) return;
+    el.textContent=v?`Content: ${v}`:'Content: —';
+  }
+  function setActions(nodes){
+    const box=$('#ngUpdActions'); if(!box) return;
+    box.innerHTML='';
+    for(const n of (nodes||[])) box.append(n);
+  }
+  function btn(label,cls,fn){
+    const b=h('button',{class:cls||'bigbtn alt',type:'button'},label);
+    b.addEventListener('click',fn);
+    return b;
+  }
+  function closeOverlay(){
+    const o=$('#ngUpd'); if(o) o.hidden=true;
+    setActions([]);
+  }
+  function openOverlay(){
+    const o=$('#ngUpd'); if(!o) return;
+    o.hidden=false;
+    setStatus('Checking…');
+    setActions([btn('Close','bigbtn alt',closeOverlay)]);
+  }
+
+  async function runCheck(){
+    const p=nativePlugin();
+    if(!p||busy) return;
+    busy=true;
+    openOverlay();
+    try{
+      const st=await p.getStatus();
+      setVersion(st&&st.contentVersion);
+      if(st&&st.pendingRestart){
+        setStatus('An update is ready. Restart to apply it. Progress and Fruit Drop scores stay on this tablet.');
+        setActions([
+          btn('Restart to apply','bigbtn',()=>{ p.restartToApply().catch(()=>{}); }),
+          btn('Close','bigbtn alt',closeOverlay)
+        ]);
+        return;
+      }
+      if(statusHandle){ try{ await statusHandle.remove(); }catch(e){} statusHandle=null; }
+      statusHandle=await p.addListener('status', ev=>{
+        if(!ev||!ev.phase) return;
+        if(ev.contentVersion) setVersion(ev.contentVersion);
+        if(ev.phase==='checking') setStatus('Checking for updates…');
+        else if(ev.phase==='downloading'){
+          const tot=ev.total||0, done=ev.completed||0;
+          const pct=tot?Math.min(100,Math.round(100*done/tot)):0;
+          setStatus(tot?`Downloading… ${pct}%`:'Downloading…');
+        }else if(ev.phase==='up_to_date') setStatus('Already up to date.');
+        else if(ev.phase==='updated') setStatus('Update downloaded. Restart to apply. Saves stay on this tablet.');
+        else if(ev.phase==='error') setStatus('Could not update. Keeping the version that already works.'+(ev.error?` (${ev.error})`:''));
+      });
+      const result=await p.checkNow();
+      if(result&&result.contentVersion) setVersion(result.contentVersion);
+      if(result&&result.status==='updated'){
+        setStatus('Update downloaded. Restart to apply. Saves stay on this tablet.');
+        setActions([
+          btn('Restart to apply','bigbtn',()=>{ p.restartToApply().catch(()=>{}); }),
+          btn('Close','bigbtn alt',closeOverlay)
+        ]);
+      }else if(result&&result.status==='up_to_date'){
+        setStatus(`Already up to date (${result.contentVersion||'current'}).`);
+        setActions([btn('Close','bigbtn alt',closeOverlay)]);
+      }else{
+        setStatus('Could not update. Keeping the version that already works.'+(result&&result.message?` (${result.message})`:''));
+        setActions([btn('Close','bigbtn alt',closeOverlay)]);
+      }
+    }catch(e){
+      setStatus('Could not update. Keeping the version that already works.');
+      setActions([btn('Close','bigbtn alt',closeOverlay)]);
+    }finally{
+      busy=false;
+      if(statusHandle){ try{ statusHandle.remove(); }catch(e){} statusHandle=null; }
+    }
+  }
+
+  function wireBadge(){
+    const badge=$('#ngVerBadge');
+    if(!badge) return;
+    const p=nativePlugin();
+    if(!p){ badge.hidden=true; return false; }
+    badge.hidden=false;
+    badge.textContent='…';
+    p.getStatus().then(st=>{
+      badge.textContent=st&&st.contentVersion?String(st.contentVersion).replace(/^number-garden-/,'') : 'garden';
+    }).catch(()=>{ badge.textContent='garden'; });
+
+    let t=null;
+    const start=e=>{
+      e.preventDefault();
+      badge.classList.add('holding');
+      t=setTimeout(()=>{ badge.classList.remove('holding'); hush(); runCheck(); },HOLD_MS);
+    };
+    const stop=()=>{ clearTimeout(t); badge.classList.remove('holding'); };
+    badge.addEventListener('pointerdown',start);
+    badge.addEventListener('pointerup',stop);
+    badge.addEventListener('pointerleave',stop);
+    badge.addEventListener('pointercancel',stop);
+    badge.addEventListener('contextmenu',e=>e.preventDefault());
+    return true;
+  }
+
+  function tryWire(attempt){
+    if(wireBadge()) return;
+    if(attempt<8) setTimeout(()=>tryWire(attempt+1),250);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>tryWire(0));
+  else tryWire(0);
+})();
 
 /* ---------- boot ---------- */
 state=load();

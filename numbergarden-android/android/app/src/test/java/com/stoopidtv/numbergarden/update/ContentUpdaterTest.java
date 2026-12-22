@@ -63,6 +63,7 @@ public class ContentUpdaterTest {
         assertEquals(index, Files.readString(new File(active, "index.html").toPath()));
         assertEquals(coloring, Files.readString(new File(active, "coloring.js").toPath()));
         assertEquals("number-garden-v6", updatePrefs.getString(UpdateConfig.KEY_CONTENT_VERSION, null));
+        assertEquals("1", updatePrefs.getString(UpdateConfig.KEY_PENDING_RESTART, null));
 
         // Saved progress / coloring drawings live outside the content tree and survive.
         assertTrue(gameSave.getString("number-garden-v1", "").contains("\"flowers\":3"));
@@ -119,6 +120,75 @@ public class ContentUpdaterTest {
 
         assertEquals(ContentUpdater.Result.UP_TO_DATE, newUpdater().checkAndApplyForNextLaunch());
         assertEquals(null, capPrefs.getString(UpdateConfig.CAP_SERVER_PATH, null));
+        assertFalse(newUpdater().isPendingRestart());
+    }
+
+    @Test
+    public void manualCheckReportsProgressAndMarksPendingRestart() throws Exception {
+        String index = "<html>v7</html>";
+        String fruit = "<!-- fruitdrop -->";
+        putRemote("number-garden-v7", mapOf(
+            "index.html", index.getBytes(StandardCharsets.UTF_8),
+            "fruitdrop.html", fruit.getBytes(StandardCharsets.UTF_8)
+        ));
+
+        java.util.List<String> phases = new java.util.ArrayList<>();
+        java.util.List<Integer> progressDone = new java.util.ArrayList<>();
+        ContentUpdater.ProgressListener listener = new ContentUpdater.ProgressListener() {
+            @Override
+            public void onChecking() {
+                phases.add("checking");
+            }
+
+            @Override
+            public void onDownloading(int completed, int total, String path) {
+                phases.add("downloading");
+                progressDone.add(completed);
+                assertTrue(total >= 2);
+            }
+        };
+
+        ContentUpdater updater = newUpdater();
+        assertEquals(ContentUpdater.Result.UPDATED, updater.checkAndApplyForNextLaunch(listener));
+        assertTrue(phases.contains("checking"));
+        assertTrue(phases.contains("downloading"));
+        assertFalse(progressDone.isEmpty());
+        assertTrue(updater.isPendingRestart());
+        assertEquals("number-garden-v7", updater.currentContentVersion());
+        assertNotNull(capPrefs.getString(UpdateConfig.CAP_SERVER_PATH, null));
+        // Game + Fruit Drop saves live outside the content tree.
+        assertTrue(gameSave.getString("number-garden-v1", "").contains("Kid"));
+        gameSave.putString("fruitdrop-best", "42");
+        gameSave.apply();
+        assertEquals("42", gameSave.getString("fruitdrop-best", null));
+    }
+
+    @Test
+    public void manualCheckUpToDateKeepsWorkingVersion() throws Exception {
+        JSONObject manifest = new JSONObject();
+        manifest.put("version", "number-garden-v5");
+        manifest.put("baseUrl", UpdateConfig.BASE_URL);
+        manifest.put("files", new JSONArray().put(new JSONObject()
+            .put("path", "index.html")
+            .put("sha256", ContentUpdater.sha256Bytes("x".getBytes(StandardCharsets.UTF_8)))
+            .put("bytes", 1)));
+        http.put(UpdateConfig.BASE_URL + "update.json", manifest.toString().getBytes(StandardCharsets.UTF_8));
+
+        java.util.concurrent.atomic.AtomicBoolean checked = new java.util.concurrent.atomic.AtomicBoolean(false);
+        ContentUpdater.Result result = newUpdater().checkAndApplyForNextLaunch(new ContentUpdater.ProgressListener() {
+            @Override
+            public void onChecking() {
+                checked.set(true);
+            }
+
+            @Override
+            public void onDownloading(int completed, int total, String path) {
+                throw new AssertionError("should not download when up to date");
+            }
+        });
+        assertTrue(checked.get());
+        assertEquals(ContentUpdater.Result.UP_TO_DATE, result);
+        assertEquals("number-garden-v5", newUpdater().currentContentVersion());
     }
 
     @Test
@@ -189,6 +259,12 @@ public class ContentUpdaterTest {
         public String getString(String key, String def) {
             Object v = data.get(key);
             return v instanceof String ? (String) v : def;
+        }
+
+        @Override
+        public long getLong(String key, long def) {
+            Object v = data.get(key);
+            return v instanceof Long ? (Long) v : def;
         }
 
         @Override

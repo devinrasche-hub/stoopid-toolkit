@@ -5,7 +5,7 @@ Capacitor shell that wraps the web app in `../site/numbergarden` as a native And
 ## What’s bundled
 
 - Current Number Garden web UI (including Coloring book / blank canvas, Fruit Drop, and tablet landscape behavior)
-- Offline cache / content version from `site/numbergarden/update.json` (today: `number-garden-v6`)
+- Offline cache / content version from `site/numbergarden/update.json` (today: `number-garden-v7`)
 - Full `voice/` pack so speech works without a network after install
 - Overnight content updater (see below)
 
@@ -25,6 +25,17 @@ After this APK is installed once, later **website** content at `https://www.stoo
 | Saves | `localStorage` key `number-garden-v1` (progress, settings, coloring) and Fruit Drop’s `fruitdrop-*` keys are untouched |
 
 If the overnight job is missed (tablet off/offline), a **catch-up** download is enqueued when the app next opens or backgrounds, still applying only on a later launch.
+
+### Parent “check for updates now”
+
+On the home screen, a subtle content-version badge appears **only in the Android app**. Hold it for about **3 seconds** to open a grown-ups overlay that:
+
+1. Shows the current content version
+2. Runs `ContentUpdater` immediately (same download path as overnight; outside the 1–5 AM window)
+3. Reports checking / downloading / already up to date / ready to apply / error
+4. Offers **Restart to apply** when a new pack finished downloading (WebView `localStorage` for `number-garden-v1` and `fruitdrop-*` is kept)
+
+The plain website hides the badge and no-ops if the native plugin is missing. Overnight + catch-up scheduling is unchanged.
 
 Regenerate the manifest when web assets change:
 
@@ -66,7 +77,7 @@ npm install
 npm run build:apk
 ```
 
-Output: `numbergarden-android/dist/NumberGarden-1.6.0.apk`
+Output: `numbergarden-android/dist/NumberGarden-1.6.1.apk`
 
 Optional: `NUMBERGARDEN_APK_OUT=/somewhere` to change the output folder.
 
@@ -87,7 +98,7 @@ Same keystore must be reused for APK upgrades. Website content updates after tha
 
 ## CI
 
-`.github/workflows/numbergarden-android.yml` runs unit tests, builds the APK, and uploads artifact `NumberGarden-1.6.0`.
+`.github/workflows/numbergarden-android.yml` runs unit tests, builds the APK, and uploads artifact `NumberGarden-1.6.1`.
 
 Optional repository secrets (reuse the same keystore as local sideload builds):
 
@@ -104,5 +115,5 @@ Without those secrets, CI signs with a disposable debug key (fine for a one-off 
 | Field | Value |
 | --- | --- |
 | applicationId | `com.stoopidtv.numbergarden` |
-| versionName | `1.6.0` |
-| versionCode | `6` |
+| versionName | `1.6.1` |
+| versionCode | `7` |
