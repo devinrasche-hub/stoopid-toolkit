@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Number Garden</string>
+    <string name="title_activity_main">Number Garden</string>
+    <string name="package_name">com.stoopidtv.numbergarden</string>
+    <string name="custom_url_scheme">com.stoopidtv.numbergarden</string>
+</resources>

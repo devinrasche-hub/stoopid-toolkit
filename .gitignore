@@ -11,3 +11,14 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+
+# Number Garden Android local build / secrets
+*.keystore
+*.jks
+numbergarden-android/node_modules/
+numbergarden-android/dist/
+numbergarden-android/android/app/build/
+numbergarden-android/android/build/
+numbergarden-android/android/.gradle/
+numbergarden-android/android/local.properties
+numbergarden-android/android/app/src/main/assets/public/
