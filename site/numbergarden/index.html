@@ -532,6 +532,14 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
   html:not(.is-phone) .ng-page-name{font-size:.8rem}
 }
 
+/* ---------- fruit drop ---------- */
+#fruit.screen{min-height:0;overflow:hidden}
+.ng-fruit-frame{flex:1;min-height:0;width:100%;border:0;border-radius:24px;background:#ffcb36;box-shadow:0 6px 0 var(--line);display:block}
+@media (orientation:landscape){
+  html:not(.is-phone) #fruit .topbar{padding-block:4px 2px}
+  html:not(.is-phone) .ng-fruit-frame{border-radius:18px}
+}
+
   </style>
 </head>
 <body>
@@ -617,6 +625,15 @@ button:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
       <h2 class="prompt" style="flex:1">Coloring</h2>
     </div>
     <div id="colorRoot" class="ng-color" aria-label="Coloring book"></div>
+  </section>
+
+  <!-- FRUIT DROP -->
+  <section class="screen" id="fruit" hidden>
+    <div class="topbar">
+      <button class="iconbtn" id="fruitHome" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 16 5l11 10v12H20v-8h-8v8H5z" fill="#1D3A4B"/></svg></button>
+      <h2 class="prompt" style="flex:1">Fruit Drop</h2>
+    </div>
+    <iframe id="fruitFrame" class="ng-fruit-frame" title="Fruit Drop" allow="autoplay"></iframe>
   </section>
 
   <!-- PARENTS -->
@@ -1077,6 +1094,7 @@ function startSkill(k){
   if(k==='board'){ openBoard(); return; }
   if(k==='times'){ openTimes(); return; }
   if(k==='color'){ openColoring(); return; }
+  if(k==='fruit'){ openFruit(); return; }
   run={skill:k,i:0,good:0,leveled:false,qid:0,startLv:lvlOf(k)};
   state.last=k; save();
   show('play');
@@ -1610,7 +1628,11 @@ const SK={
   color:{name:'Coloring',tint:'t-plum',explore:true,
     why:'A quiet coloring book and blank page. Paint buckets fill shapes, crayons and brushes draw freehand, and pictures stay on this device. Shapes, cars, flowers, trees, bees and other garden friends — no ads, no accounts.',
     levels:[{d:'Explore (no levels)'}],
-    preview(){ return h('div',{html:'<svg viewBox="0 0 90 70" width="78" height="60" aria-hidden="true"><circle cx="28" cy="28" r="16" fill="#FFE1E8" stroke="#1D3A4B" stroke-width="3"/><rect x="50" y="14" width="28" height="28" rx="4" fill="#DDF4E3" stroke="#1D3A4B" stroke-width="3"/><path d="M18 58 Q45 40 72 58" fill="none" stroke="#2F7FE0" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="52" r="8" fill="#FFB52E" stroke="#1D3A4B" stroke-width="2.5"/></svg>'}); }}
+    preview(){ return h('div',{html:'<svg viewBox="0 0 90 70" width="78" height="60" aria-hidden="true"><circle cx="28" cy="28" r="16" fill="#FFE1E8" stroke="#1D3A4B" stroke-width="3"/><rect x="50" y="14" width="28" height="28" rx="4" fill="#DDF4E3" stroke="#1D3A4B" stroke-width="3"/><path d="M18 58 Q45 40 72 58" fill="none" stroke="#2F7FE0" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="52" r="8" fill="#FFB52E" stroke="#1D3A4B" stroke-width="2.5"/></svg>'}); }},
+  fruit:{name:'Fruit Drop',tint:'t-sun',explore:true,
+    why:'A cheerful fruit-merging game. A bird carries smiling fruit over a wooden crate — tap to drop, and matching fruits join into a bigger one, from cherry up to watermelon. Score, best score, sound, and shake all stay on this device.',
+    levels:[{d:'Explore (no levels)'}],
+    preview(){ return h('div',{html:'<svg viewBox="0 0 90 70" width="78" height="60" aria-hidden="true"><ellipse cx="28" cy="40" rx="16" ry="16" fill="#F0364A" stroke="#1D3A4B" stroke-width="2.5"/><circle cx="23" cy="36" r="2.2" fill="#1D3A4B"/><circle cx="33" cy="36" r="2.2" fill="#1D3A4B"/><path d="M24 44q4 4 8 0" fill="none" stroke="#1D3A4B" stroke-width="2" stroke-linecap="round"/><circle cx="58" cy="34" r="20" fill="#52BD59" stroke="#1D3A4B" stroke-width="2.5"/><circle cx="52" cy="30" r="2.4" fill="#1D3A4B"/><circle cx="64" cy="30" r="2.4" fill="#1D3A4B"/><path d="M53 40q5 5 10 0" fill="none" stroke="#1D3A4B" stroke-width="2.2" stroke-linecap="round"/><path d="M48 12q10-10 20 0" fill="none" stroke="#B51F38" stroke-width="3" stroke-linecap="round"/></svg>'}); }}
 };
 const SKILL_KEYS=Object.keys(SK).filter(k=>!SK[k].explore);
 
@@ -1631,9 +1653,16 @@ function save(){ state.updatedAt=Date.now(); try{ localStorage.setItem(KEY,JSON.
 
 /* ---------- screens ---------- */
 let colorSession=null;
+function unloadFruit(){
+  const frame=$('#fruitFrame');
+  if(!frame) return;
+  try{ frame.src='about:blank'; }catch(e){}
+  frame.removeAttribute('data-loaded');
+}
 function show(id){
   if(current==='color'&&id!=='color'&&colorSession){ try{ colorSession.destroy(); }catch(e){} colorSession=null; }
-  current=id; ['home','play','reward','board','times','color','parents'].forEach(s=>{ $('#'+s).hidden=s!==id; });
+  if(current==='fruit'&&id!=='fruit') unloadFruit();
+  current=id; ['home','play','reward','board','times','color','fruit','parents'].forEach(s=>{ $('#'+s).hidden=s!==id; });
   if(id!=='board'&&id!=='times') boardTok++;
 }
 function renderHome(){
@@ -1684,6 +1713,14 @@ $('#homeBtn').addEventListener('click',goHome);
 $('#boardHome').addEventListener('click',goHome);
 $('#timesHome').addEventListener('click',goHome);
 $('#colorHome').addEventListener('click',goHome);
+$('#fruitHome').addEventListener('click',goHome);
+window.addEventListener('message',e=>{
+  try{
+    if(!e||!e.data||e.data.type!=='ng-fruit-home') return;
+    if(e.source&&e.source!==$('#fruitFrame').contentWindow) return;
+  }catch(err){ return; }
+  goHome();
+});
 
 function openColoring(){
   show('color');
@@ -1698,6 +1735,13 @@ function openColoring(){
     say:t=>say(t),
     sfx
   });
+}
+function openFruit(){
+  show('fruit');
+  const frame=$('#fruitFrame');
+  if(frame.getAttribute('data-loaded')==='1') return;
+  frame.setAttribute('data-loaded','1');
+  frame.src='fruitdrop.html';
 }
 $('#again').addEventListener('click',()=>{ ac(); speakPrompt(); });
 $('#surprise').addEventListener('click',()=>{ ac(); const opts=SKILL_KEYS.filter(k=>k!==state.last); startSkill(pick(opts)); });
@@ -1944,7 +1988,7 @@ function renderParents(){
     state=normalize(keep); save(); renderParents();
   });
   P.append(reset);
-  P.append(h('p',{class:'note'},'Reset also clears saved coloring pages on this device.'));
+  P.append(h('p',{class:'note'},'Reset also clears saved coloring pages on this device. Fruit Drop keeps its own score and crate (separate from this reset) until you start a new game there or delete the app.'));
 }
 
 /* ---------- boot ---------- */
