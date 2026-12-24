@@ -255,6 +255,19 @@ EARN = """
 </section>
 """
 
+# Privacy policy for Dev's private Google sign-in app (rclone), linked from Google's consent
+# screen settings. It covers that app only, not this site. Keep the URL stable.
+RCLONE_PRIVACY = """
+<section class="page narrow">
+  <p class="tag">Privacy</p>
+  <h1>STOOPID rclone: Privacy Policy</h1>
+  <p>STOOPID rclone is a private, personal tool used only by its owner to manage files in their own Google Drive. It isn't offered to the public.</p>
+  <p>It accesses Google Drive only to list, upload, download, rename and organize the owner's files. Sign-in tokens are stored on the owner's computer.</p>
+  <p>Google Drive data is not sold, shared with advertisers, or used for any other purpose.</p>
+  <p>Access can be revoked at any time at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>
+</section>
+"""
+
 NOTFOUND = """
 <section class="page narrow">
   <p class="tag">No signal</p>
@@ -290,6 +303,8 @@ PAGES = [
     ("library", "library", "STOOPID Library | STOOPID TV",
      "Free public-domain books on STOOPID shelves, with a reader that remembers your place.",
      frame("library", "STOOPID Library", "embed-full")),
+    ("rclone-privacy", None, "STOOPID rclone: Privacy Policy | STOOPID TV",
+     "Privacy policy for STOOPID rclone, a private Google Drive tool.", RCLONE_PRIVACY),
 ]
 
 # ---------------------------------------------------------------- shell
