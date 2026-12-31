@@ -1,0 +1,4 @@
+# Hidden temporary hop to the Magic Errands app. Not linked from the site.
+# 302 on purpose so this can later become a proxy/mask without fighting caches.
+/magicerrands https://devs-magic-errands.apps.grok.bot 302
+/magicerrands/ https://devs-magic-errands.apps.grok.bot 302
