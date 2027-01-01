@@ -147,6 +147,32 @@ jobs:
           echo "Live at https://$sub" >> "$GITHUB_STEP_SUMMARY"
           echo "::notice::Live at https://$sub"
 
+      # Custom-domain edge can keep HIT copies of deleted HTML (seen with s-maxage on
+      # /magic-errands/). Purge those URLs so www matches the new Pages deploy.
+      - name: Purge removed Magic Errands URLs on the custom domain
+        run: |
+          set -u
+          cf() { curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          zone=$(cf "https://api.cloudflare.com/client/v4/zones?name=$DOMAIN" | jq -r '.result[0].id // empty')
+          if [ -z "$zone" ]; then
+            echo "::warning::Could not look up the $DOMAIN zone; skipped cache purge."
+            exit 0
+          fi
+          cf -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" --data "$(jq -nc '{
+            files: [
+              "https://www.stoopidtv.com/magic-errands",
+              "https://www.stoopidtv.com/magic-errands/",
+              "https://www.stoopidtv.com/magic-errands-what-do-you-need-done",
+              "https://www.stoopidtv.com/magic-errands-what-do-you-need-done/",
+              "https://www.stoopidtv.com/embeds/magic-errands.html",
+              "https://www.stoopidtv.com/embeds/magic-errands-request.html",
+              "https://stoopidtv.com/magic-errands",
+              "https://stoopidtv.com/magic-errands/",
+              "https://stoopidtv.com/magic-errands-what-do-you-need-done",
+              "https://stoopidtv.com/magic-errands-what-do-you-need-done/"
+            ]
+          }')" | jq -ce '{success, errors: [.errors[]?.message]} | if .success then . else error("cache purge failed") end'
+
       - name: Point the domain at the site
         if: github.event_name == 'workflow_dispatch' && inputs.cutover
         env:
