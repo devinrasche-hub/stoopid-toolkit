@@ -289,9 +289,6 @@ PAGES = [
     ("beans", "beans", "Beans | STOOPID TV", "What beans are, how to earn them, and the leaderboard.", frame("beans", "Beans")),
     ("arcade", "arcade", "Arcade | STOOPID TV", "Play STOOPID BOY and the rest of the arcade.", arcade_body()),
     ("realm", "realm", "The Realm | STOOPID TV", "The Stoopid Realm: the community.", frame("realm", "The Stoopid Realm")),
-    ("magic-errands", None, "Magic Errands | STOOPID TV", "Magic Errands: get it done.", frame("magic-errands", "Magic Errands")),
-    ("magic-errands-what-do-you-need-done", None, "Magic Errands | STOOPID TV", "Magic Errands: what do you need done?",
-     frame("magic-errands-request", "Magic Errands")),
     ("donate", "donate", "Fuel the Weird | STOOPID TV",
      "Support the STOOPID Show directly. Every dollar goes back into the show, the music, and the community. No investors, no ads.", DONATE),
     ("book-online", None, "Hire Dev | STOOPID TV", "Hire Dev: AI setup, posting game plans and clip packs.",
@@ -348,7 +345,7 @@ SHELL = """<!DOCTYPE html>
     <button class="btn" type="submit">Sign me up</button>
     <p class="form-msg" role="status" aria-live="polite"></p>
   </form>
-  <p class="foot-links"><a href="{root}donate/">Contribute</a> · <a href="{root}book-online/">Hire Dev</a> · <a href="{root}magic-errands/">Magic Errands</a> · <a href="{root}library/">Library</a> · <a href="{root}beans/">Beans FAQ</a></p>
+  <p class="foot-links"><a href="{root}donate/">Contribute</a> · <a href="{root}book-online/">Hire Dev</a> · <a href="{root}library/">Library</a> · <a href="{root}beans/">Beans FAQ</a></p>
   <p class="social">
 {social}
   </p>
