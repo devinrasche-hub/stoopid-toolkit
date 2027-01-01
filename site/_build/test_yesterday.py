@@ -255,10 +255,10 @@ Nope.
         self.assertIn("https://www.linkedin.com/in/devin-rasche", shown)
         self.assertIn("recommendation would mean a lot.", shown)
         text = yesterday.inline(
-            "Send them to [Dev's Magic Errands](magic-errands/). <script>alert(1)</script>"
+            "Send them to [the library](library/). <script>alert(1)</script>"
         )
-        self.assertIn('href="{root}magic-errands/"', text)
-        self.assertIn("Dev&#x27;s Magic Errands", text)
+        self.assertIn('href="{root}library/"', text)
+        self.assertIn("the library", text)
         self.assertIn("&lt;script&gt;", text)
         self.assertNotIn("<script>", text)
         self.assertNotIn("[DEV:", yesterday.inline("Fine. [DEV: secret] <script>alert(1)</script>"))
@@ -280,7 +280,7 @@ Nope.
         self.assertIn(f'<p class="yh-chip yh-chip-teal">{run}-day streak</p>', page)
         self.assertIn("https://x.com/xbSTOOPID", page)
         self.assertIn("{discord}", page)
-        self.assertIn("{root}magic-errands/", page)
+        self.assertIn("https://magicerrands.com/", page)
         self.assertIn("https://www.linkedin.com/in/devin-rasche", page)
         self.assertIn("Music reels fade out. Always.", page)
         self.assertIn("I bounce around a lot.", page)

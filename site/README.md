@@ -59,7 +59,7 @@ help: what games did you play as a kid that still stick with you?
 First paragraph of the day.
 
 A [DEV: fill this in] stays in the file. The built site skips that sentence until it's replaced or cut.
-Links look like [Dev's Magic Errands](magic-errands/).
+Links look like [the library](library/).
 ```
 
 `publish_at` is Central time with no offset. `T09:00:00` is 9:00 AM. The build reads that as America/Chicago, so the same line is 9:00 AM CST in winter and 9:00 AM CDT in summer. `status` is `draft`, `approved`, `published`, or `vetoed`.
